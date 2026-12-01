@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elige un diseño — rubenbecerra.tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0d;--panel:#141416;--text:#ededef;--muted:#9a9aa3;--faint:#6a6a73;--line:#26262b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:56px 24px 80px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  h1{margin:0;font-size:34px;letter-spacing:-.03em;font-weight:500}
+  .lede{margin:12px 0 0;color:var(--muted);font-size:15px;max-width:60ch;line-height:1.6}
+  .grid{display:grid;gap:16px;margin-top:36px;grid-template-columns:1fr}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .card{display:block;border:1px solid var(--line);background:var(--panel);padding:20px;transition:border-color .12s}
+  .card:hover{border-color:#4a4a52}
+  .card .top{display:flex;align-items:baseline;justify-content:space-between}
+  .card h2{margin:0;font-size:19px;font-weight:500;letter-spacing:-.01em}
+  .card .letter{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+  .card p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .swatches{display:flex;gap:5px;margin-top:16px}
+  .swatches i{display:block;width:22px;height:22px;border:1px solid #ffffff14}
+  .go{margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+  .card:hover .go{color:var(--text)}
+  .foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="mono" style="margin:0 0 14px;font-size:11px;color:var(--faint)">rubenbecerra.tech / design review</p>
+  <h1>Cuatro direcciones oscuras</h1>
+  <p class="lede">Mismo contenido y misma jerarquía en las cuatro. Cambian paleta, tipografía, estructura y densidad. Cada una es una decisión distinta, no un tema del mismo diseño.</p>
+
+  <div class="grid">
+    <a class="card" href="05-studio.html" style="grid-column:1/-1;border-color:#4a3f1f">
+      <div class="top"><h2>E · Studio <span style="font-size:10px;color:#c9a227;border:1px solid #4a3f1f;padding:2px 6px;margin-left:8px;vertical-align:2px">recomendada</span></h2><span class="letter">E</span></div>
+      <p>Profesional y sobrio, como la referencia: una columna, jerarquía clara, sin panel de métricas. Grafito cálido y un solo acento latón. Proyectos como índice, no como tarjetas.</p>
+      <div class="swatches"><i style="background:#0a0a0b"></i><i style="background:#ededef"></i><i style="background:#c9a227"></i><i style="background:#232327"></i></div>
+      <div class="go">Abrir →</div>
+    </a>
+    <a class="card" href="01-phosphor.html">
+      <div class="top"><h2>A · Phosphor</h2><span class="letter">A</span></div>
+      <p>Terminal contenido. Fondo verde-negro, un solo acento fósforo, prompts y métricas en mono. Layout de una columna con barra de estado.</p>
+      <div class="swatches"><i style="background:#060a07"></i><i style="background:#0b120d"></i><i style="background:#5ee39b"></i><i style="background:#1a2a20"></i></div>
+      <div class="go">Abrir →</div>
+    </a>
+    <a class="card" href="02-carbon.html">
+      <div class="top"><h2>B · Carbón</h2><span class="letter">B</span></div>
+      <p>Editorial oscuro. Serif de titular, carbón cálido y bermellón. Proyectos como índice de revista con notas numeradas.</p>
+      <div class="swatches"><i style="background:#12110e"></i><i style="background:#ede8dc"></i><i style="background:#e2552f"></i><i style="background:#2b2820"></i></div>
+      <div class="go">Abrir →</div>
+    </a>
+    <a class="card" href="03-blueprint.html">
+      <div class="top"><h2>C · Blueprint</h2><span class="letter">C</span></div>
+      <p>Plano técnico nocturno. Azul marino con rejilla, cobalto y mono. Rail de folios, hoja de especificaciones y marcas de medida.</p>
+      <div class="swatches"><i style="background:#060b16"></i><i style="background:#dde5f6"></i><i style="background:#6c8cff"></i><i style="background:#1b2642"></i></div>
+      <div class="go">Abrir →</div>
+    </a>
+    <a class="card" href="04-amber.html">
+      <div class="top"><h2>D · Ámbar</h2><span class="letter">D</span></div>
+      <p>Terminal financiero. Negro cálido, ámbar y cifras tabulares. Ticker, libro de posiciones y densidad de datos.</p>
+      <div class="swatches"><i style="background:#0a0908"></i><i style="background:#f0e6d2"></i><i style="background:#f5a524"></i><i style="background:#2a241a"></i></div>
+      <div class="go">Abrir →</div>
+    </a>
+  </div>
+
+  <div class="foot">El sitio actual (claro, «Asiento») sigue en <a href="/" style="color:#ededef;text-decoration:underline;text-underline-offset:3px">/</a>. Nada de esto lo reemplaza hasta que elijas.</div>
+</div>
+</body>
+</html>

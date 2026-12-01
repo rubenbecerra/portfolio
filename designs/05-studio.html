@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design E — Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0b; --surface:#111113; --text:#ededef; --muted:#9b9ba3; --faint:#6b6b73;
+    --line:#232327; --line-soft:#1a1a1e; --accent:#b18cff; --live:#7cc08a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line);background:rgba(10,10,11,.82);backdrop-filter:blur(8px)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .brand{font-size:13px;letter-spacing:-.01em}
+  .brand b{color:var(--accent);font-weight:500}
+  nav{display:none;gap:24px}
+  @media(min-width:820px){nav{display:flex}}
+  nav a{font-size:13px;color:var(--muted)}
+  nav a:hover{color:var(--text)}
+  .right{display:flex;align-items:center;gap:16px}
+  .icon{color:var(--muted)}
+  .icon:hover{color:var(--text)}
+  .lang{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint)}
+  .lang .on{color:var(--text)}
+  .hero{padding-top:76px;padding-bottom:64px;border-bottom:1px solid var(--line)}
+  .avail{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px rgba(124,192,138,.12)}
+  h1{margin:18px 0 0;font-size:clamp(40px,6.2vw,68px);line-height:1;letter-spacing:-.04em;font-weight:500}
+  .definition{margin:20px 0 0;max-width:58ch;font-size:19px;line-height:1.5;color:var(--muted)}
+  .definition b{color:var(--text);font-weight:500}
+  .stack{margin:34px 0 0;display:grid;gap:7px;font-size:13.5px;max-width:640px}
+  .stack div{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:baseline}
+  .stack dt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--faint);letter-spacing:.03em}
+  .stack dd{margin:0;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:34px}
+  .btn{font-size:13px;padding:10px 18px;border:1px solid var(--line);color:var(--text);background:transparent}
+  .btn.solid{background:var(--text);border-color:var(--text);color:#0a0a0b;font-weight:500}
+  .btn.solid:hover{background:var(--accent);border-color:var(--accent);color:#0a0a0b}
+  .btn:hover{border-color:#3a3a40}
+  .btn.quiet{border-color:transparent;padding-left:4px;padding-right:4px;color:var(--muted)}
+  .btn.quiet:hover{color:var(--text)}
+  section{padding:56px 0 0}
+  .sechead{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .sechead .n{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--accent);opacity:.8}
+  .sechead h2{margin:0;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.01em}
+  .sechead .rule{flex:1;height:1px;background:var(--line);transform:translateY(-4px)}
+  .entry{display:grid;grid-template-columns:1fr;gap:10px;padding:28px 0;border-bottom:1px solid var(--line-soft)}
+  @media(min-width:860px){.entry{grid-template-columns:1.35fr 1fr;gap:48px}}
+  .entry-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .entry h3{margin:0;font-size:22px;font-weight:500;letter-spacing:-.02em}
+  .entry .meta{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--faint);margin-left:auto}
+  .entry .meta .live{color:var(--live)}
+  .entry p{margin:10px 0 0;font-size:14.5px;line-height:1.65;color:var(--muted);max-width:60ch}
+  .entry ul{margin:14px 0 0;padding:0;list-style:none}
+  .entry li{position:relative;padding-left:16px;margin:5px 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .entry li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:1px;background:var(--accent)}
+  .tags{margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--faint)}
+  .read{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--accent);border-bottom:1px solid rgba(177,140,255,.45);padding-bottom:2px}
+  .read:hover{color:var(--text);border-color:var(--text)}
+  .two{display:grid;grid-template-columns:1fr;gap:24px}
+  @media(min-width:860px){.two{grid-template-columns:1.35fr 1fr;gap:48px}}
+  .edu h3{margin:0;font-size:17px;font-weight:500}
+  .edu .where{margin-top:4px;font-size:13.5px;color:var(--muted)}
+  .edu p{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:var(--faint);max-width:58ch}
+  .aside{border-left:1px solid var(--line);padding-left:24px}
+  @media(max-width:859px){.aside{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}}
+  .aside dt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--faint)}
+  .aside dd{margin:4px 0 14px;font-size:13.5px;color:var(--muted)}
+  .empty{border:1px dashed var(--line);padding:22px;font-size:13.5px;color:var(--faint)}
+  .contact{border-top:1px solid var(--line);margin-top:56px;padding-top:56px;padding-bottom:64px}
+  .contact h2{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;font-weight:500;max-width:24ch}
+  .contact a.mail{display:inline-block;margin-top:18px;font-size:clamp(18px,2.6vw,26px);color:var(--accent);border-bottom:1px solid rgba(177,140,255,.35);padding-bottom:3px}
+  .contact .links{margin-top:22px;display:flex;gap:22px;font-size:13px;color:var(--muted)}
+  .contact .links a:hover{color:var(--text)}
+  footer{border-top:1px solid var(--line);padding:20px 0 88px;font-size:11px;color:var(--faint)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-family:"IBM Plex Mono",monospace}
+  .switch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#000c;border:1px solid #ffffff22;border-radius:999px;padding:6px 10px;backdrop-filter:blur(6px);font:11px "IBM Plex Mono",monospace;z-index:50}
+  .switch span{color:#9aa;margin-right:4px}
+  .switch a{padding:4px 9px;border-radius:999px;color:#ccd}
+  .switch a:hover{background:#ffffff14;color:#fff}
+  .switch a.on{background:var(--accent);color:#120e02;font-weight:500}
+  @media(max-width:600px){.icon{display:none}}
+  @media(max-width:520px){
+    h1{font-size:36px}
+    .stack div{grid-template-columns:1fr;gap:1px;margin-top:10px}
+    .stack dt{margin-top:6px}
+    .actions .btn{padding:9px 14px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#">rubenbecerra<b>.tech</b></a>
+  <nav><a href="#">Projects</a><a href="#">Stack</a><a href="#">Education</a><a href="#">Writing</a><a href="#">Contact</a></nav>
+  <div class="right">
+    <a class="icon" href="#" aria-label="GitHub">GitHub</a>
+    <a class="icon" href="#" aria-label="LinkedIn">LinkedIn</a>
+    <span class="lang"><span class="on">EN</span> / ES</span>
+  </div>
+</div></header>
+
+<div class="wrap hero">
+  <p class="avail"><span class="dot"></span> Open to backend roles · Badajoz, Spain · remote or relocation</p>
+  <h1>Rubén Becerra Cortés</h1>
+  <p class="definition"><b>Software engineer focused on Java backend.</b> I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable.</p>
+
+  <dl class="stack">
+    <div><dt>Backend &amp; APIs</dt><dd>Java 21 · Spring Boot · Spring Security · REST</dd></div>
+    <div><dt>Data</dt><dd>PostgreSQL · Redis · Flyway · isolation levels</dd></div>
+    <div><dt>Delivery</dt><dd>Docker · GitHub Actions · Cloudflare Tunnel</dd></div>
+  </dl>
+
+  <div class="actions">
+    <a class="btn solid" href="#">See projects</a>
+    <a class="btn" href="mailto:rubenbc04@gmail.com">Email</a>
+    <a class="btn quiet" href="#">Read the CV ↗</a>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <div class="sechead"><span class="n">01</span><h2>Selected work</h2><span class="rule"></span></div>
+
+  <article class="entry">
+    <div>
+      <div class="entry-top">
+        <h3>dontbemean.app</h3>
+        <span class="meta"><span class="live">● Live</span> · 2026</span>
+      </div>
+      <p>Full-stack app for splitting shared expenses: groups, members, invitations, expenses, balances and partial settlements. In production behind a Cloudflare Tunnel, deployed from CI.</p>
+      <p class="tags">Java 21 · Spring Boot · React · PostgreSQL · OAuth2 · Docker</p>
+      <a class="read" href="#">Open project</a>
+    </div>
+    <div>
+      <ul>
+        <li>409 tests and a CI coverage gate at 90% instruction / 80% branch.</li>
+        <li>Splits validated by a deferred database trigger, so shares always sum to the total.</li>
+        <li>Idempotency keys persisted in PostgreSQL, with a scheduled purge job.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div>
+      <div class="entry-top">
+        <h3>Banking API</h3>
+        <span class="meta">Open source · 2025</span>
+      </div>
+      <p>Core banking REST API: customers, accounts, deposits, withdrawals, transfers and transaction history, with Clean Architecture and pessimistic locking around money movements.</p>
+      <p class="tags">Java 21 · Spring Boot · PostgreSQL · Redis · JWT</p>
+      <a class="read" href="#">See the code</a>
+    </div>
+    <div>
+      <ul>
+        <li>24 REST endpoints with Bean Validation and a documented XSS/CSRF threat model.</li>
+        <li>Concurrent transfers tested with pessimistic locking in IBAN order.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="entry" style="border-bottom:0">
+    <div>
+      <div class="entry-top">
+        <h3>Customers API</h3>
+        <span class="meta">Open source · 2025</span>
+      </div>
+      <p>Identity and access management service: registration, login, refresh-token rotation and RBAC with JWT, BCrypt and Redis-backed refresh tokens.</p>
+      <p class="tags">Java 21 · Spring Boot · PostgreSQL · Redis · Flyway</p>
+      <a class="read" href="#">See the code</a>
+    </div>
+    <div>
+      <ul>
+        <li>Registration, login, refresh-token rotation and role-based access control.</li>
+        <li>Flyway migrations, caching, pagination, Docker Compose and GitHub Actions CI.</li>
+      </ul>
+    </div>
+  </article>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sechead"><span class="n">02</span><h2>Education</h2><span class="rule"></span></div>
+  <div class="two" style="padding-top:24px">
+    <div class="edu">
+      <h3>B.S. Chemical Industrial Engineering (STEM)</h3>
+      <p class="where">University of Extremadura, Badajoz · 2022 — 2026</p>
+      <p>Final thesis awarded Matrícula de Honor: mathematical modeling, numerical optimization and systems analysis. Self-directed software engineering: Java, algorithms and data structures, relational databases, concurrency and distributed systems.</p>
+    </div>
+    <aside class="aside">
+      <dl style="margin:0">
+        <dt>Languages</dt>
+        <dd>Spanish — native</dd>
+        <dd>English — C1</dd>
+        <dt>Currently</dt>
+        <dd>Building and running dontbemean.app</dd>
+      </dl>
+    </aside>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sechead"><span class="n">03</span><h2>Writing</h2><span class="rule"></span></div>
+  <p class="empty" style="margin-top:24px">No posts yet. Notes on backend, testing and delivery will land here.</p>
+</div></section>
+
+<div class="wrap contact">
+  <div class="sechead" style="margin-bottom:20px"><span class="n">04</span><h2>Contact</h2><span class="rule"></span></div>
+  <h2>Interested in backend roles, infra consulting or developer tooling.</h2>
+  <a class="mail" href="mailto:rubenbc04@gmail.com">rubenbc04@gmail.com</a>
+  <div class="links">
+    <a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Download CV</a>
+  </div>
+</div>
+
+<footer><div class="wrap"><span>© 2026 Rubén Becerra</span><span>rubenbecerra.tech</span><span>React · TypeScript · Tailwind</span></div></footer>
+
+<div class="switch"><span>Design</span><a href="01-phosphor.html">A</a><a href="02-carbon.html">B</a><a href="03-blueprint.html">C</a><a href="04-amber.html">D</a><a class="on" href="05-studio.html">E</a></div>
+</body>
+</html>

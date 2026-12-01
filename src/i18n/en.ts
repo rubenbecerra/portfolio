@@ -1,0 +1,55 @@
+import type { Dictionary } from './types'
+
+export const en: Dictionary = {
+  nav: {
+    intro: 'Intro',
+    projects: 'Projects',
+    education: 'Education',
+    writing: 'Writing',
+    contact: 'Contact',
+  },
+  actions: {
+    email: 'Email',
+    cv: 'Download CV',
+    seeProjects: 'See projects',
+    openProject: 'Open project',
+    seeCode: 'See the code',
+    readCaseStudy: 'Read the case study',
+    openApp: 'Open the app',
+    viewSource: 'View the source',
+    backToProjects: 'All projects',
+    walkthrough: 'Request a walkthrough',
+  },
+  labels: {
+    language: 'Language',
+    navigation: 'Sections',
+    skip: 'Skip to content',
+    live: 'Live',
+    openSource: 'Open source',
+    private: 'Private',
+    languages: 'Languages',
+    currently: 'Currently',
+    themeLight: 'Switch to light theme',
+    themeDark: 'Switch to dark theme',
+    onThisPage: 'On this page',
+    comingSoon: 'Coming soon',
+    documentation: 'Documentation',
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'That URL does not exist, or the project is not published.',
+    cta: 'Back to home',
+  },
+  sections: {
+    projects: 'Selected work',
+    education: 'Education',
+    writing: 'Writing',
+    contact: 'Contact',
+  },
+  empty: {
+    posts: 'No posts yet. Notes on backend, testing and delivery will land here.',
+  },
+  footer: {
+    builtWith: 'React · TypeScript · Tailwind',
+  },
+}

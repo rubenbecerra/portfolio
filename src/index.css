@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+/*
+  Direction: "Studio" — professional dark portfolio.
+  Warm graphite, one purple accent, hairlines and mono metadata.
+*/
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #0a0a0b;
+  --color-surface: #111113;
+
+  --color-ink: #ededef;
+  --color-muted: #9b9ba3;
+  --color-faint: #7d7d86;
+
+  --color-line: #232327;
+  --color-line-strong: #2e2e33;
+
+  --color-accent: #b18cff;
+  --color-live: #7cc08a;
+
+  --radius-xs: 2px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* Light theme: same structure, inverted temperature. Dark stays the default. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-ink: #101114;
+  --color-muted: #55565e;
+  --color-faint: #6b6c74;
+  --color-line: #deded8;
+  --color-line-strong: #c6c7c0;
+  --color-accent: #6d3ee0;
+  --color-live: #1f7a4d;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" on;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

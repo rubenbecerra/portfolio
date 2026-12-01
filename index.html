@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rubén Becerra — Java Backend Engineer</title>
+    <script>
+      // Set the theme before paint to avoid a flash of the wrong palette.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('portfolio.theme') === 'light' ? 'light' : 'dark'
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
+    <meta
+      name="description"
+      content="Software engineer focused on Java backend. REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable."
+    />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://rubenbecerra.tech/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rubenbecerra.tech/" />
+    <meta property="og:title" content="Rubén Becerra — Java Backend Engineer" />
+    <meta
+      property="og:description"
+      content="REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable."
+    />
+    <meta property="og:image" content="https://rubenbecerra.tech/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rubén Becerra Cortés, Java Backend Engineer" />
+    <meta property="og:site_name" content="rubenbecerra.tech" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rubén Becerra — Java Backend Engineer" />
+    <meta
+      name="twitter:description"
+      content="REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable."
+    />
+    <meta name="twitter:image" content="https://rubenbecerra.tech/og.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Rubén Becerra Cortés",
+        "url": "https://rubenbecerra.tech/",
+        "image": "https://rubenbecerra.tech/me.jpg",
+        "jobTitle": "Java Backend Engineer",
+        "email": "mailto:rubenbc04@gmail.com",
+        "address": { "@type": "PostalAddress", "addressLocality": "Badajoz", "addressCountry": "ES" },
+        "sameAs": [
+          "https://github.com/rubenbecerra",
+          "https://linkedin.com/in/ruben-becerra"
+        ],
+        "knowsAbout": ["Java", "Spring Boot", "PostgreSQL", "Redis", "Docker", "CI/CD"]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

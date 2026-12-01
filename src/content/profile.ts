@@ -1,0 +1,79 @@
+import type { Localized } from '../i18n/types'
+
+export type ProfileCopy = {
+  location: string
+  availabilityShort: string
+  definitionLead: string
+  definitionRest: string
+  chips: string[]
+  languages: { name: string; level: string }[]
+  currently: string
+  contactHeading: string
+}
+
+export const profile = {
+  name: 'Rubén Becerra Cortés',
+  shortName: 'Rubén Becerra',
+  initials: 'RB',
+  domain: 'rubenbecerra.tech',
+  email: 'rubenbc04@gmail.com',
+  cvPath: '/cv/ruben-becerra-cv.pdf',
+  links: {
+    github: 'https://github.com/rubenbecerra',
+    linkedin: 'https://linkedin.com/in/ruben-becerra',
+  },
+  copy: {
+    en: {
+      location: 'Badajoz, Spain',
+      availabilityShort:
+        'Open to backend and full-stack roles. Remote, hybrid or on-site. Open to relocation.',
+      definitionLead: 'Software engineer focused on Java backend.',
+      definitionRest:
+        'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable.',
+      chips: [
+        'Java 21',
+        'Spring Boot',
+        'Spring Security',
+        'PostgreSQL',
+        'Redis',
+        'Docker',
+        'GitHub Actions',
+        'Cloudflare Tunnel',
+        'React',
+        'TypeScript',
+      ],
+      languages: [
+        { name: 'Spanish', level: 'native' },
+        { name: 'English', level: 'C1' },
+      ],
+      currently: 'Building and running dontbemean.app',
+      contactHeading: 'Hiring for a Java backend role? I reply fast.',
+    },
+    es: {
+      location: 'Badajoz, España',
+      availabilityShort:
+        'Abierto a puestos backend y full-stack. Remoto, híbrido o presencial. Abierto a reubicación.',
+      definitionLead: 'Ingeniero de software centrado en backend Java.',
+      definitionRest:
+        'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables.',
+      chips: [
+        'Java 21',
+        'Spring Boot',
+        'Spring Security',
+        'PostgreSQL',
+        'Redis',
+        'Docker',
+        'GitHub Actions',
+        'Cloudflare Tunnel',
+        'React',
+        'TypeScript',
+      ],
+      languages: [
+        { name: 'Español', level: 'nativo' },
+        { name: 'Inglés', level: 'C1' },
+      ],
+      currently: 'Construyendo y operando dontbemean.app',
+      contactHeading: '¿Buscas un backend Java? Respondo rápido.',
+    },
+  } satisfies Localized<ProfileCopy>,
+} as const
