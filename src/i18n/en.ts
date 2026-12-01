@@ -49,7 +49,4 @@ export const en: Dictionary = {
   empty: {
     posts: 'No posts yet. Notes on backend, testing and delivery will land here.',
   },
-  footer: {
-    builtWith: 'React · TypeScript · Tailwind',
-  },
 }

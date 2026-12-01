@@ -52,7 +52,4 @@ export type Dictionary = {
   empty: {
     posts: string
   }
-  footer: {
-    builtWith: string
-  }
 }
