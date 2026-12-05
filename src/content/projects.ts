@@ -23,27 +23,31 @@ export const projects: Project[] = [
     title: 'dontbemean.app',
     year: '2026',
     status: 'live',
-    tags: ['Java 21', 'Spring Boot', 'React', 'PostgreSQL', 'OAuth2', 'Docker'],
+    tags: ['Java 21', 'Spring Boot', 'React', 'PostgreSQL', 'OAuth2', 'Docker', 'AI', 'PayPal'],
     links: [{ label: 'Live', href: 'https://dontbemean.app' }],
     copy: {
       en: {
         summary:
-          'Full-stack app for splitting shared expenses: groups, members, invitations, expenses, balances and partial settlements. Live in production behind a Cloudflare Tunnel, deployed from CI.',
+          'Full-stack app for splitting shared expenses, with an AI receipt assistant and PayPal.Me settlement links: groups, members, invitations, expenses, balances and partial settlements. Live in production behind a Cloudflare Tunnel, deployed from CI.',
         highlights: [
-          '409 tests and a CI coverage gate at 90% instruction / 80% branch.',
+          '567 tests and a CI coverage gate at 90% instruction / 80% branch.',
           'Splits (equal, exact, percentage) are validated by a deferred database trigger, so shares always sum to the total.',
           'Idempotency keys persisted in PostgreSQL, with a scheduled purge job, so a retry never duplicates an expense.',
+          'AI assistant for text and receipt photos: editable drafts, provider error mapping, separate quotas and no image persistence.',
+          'PayPal.Me links with partial payments, debtor-only actions, confirmation on return and idempotent settlement creation.',
           'Google OAuth2 tested end to end, including the negative path: deleting the access token returns 401 even with the session cookie present.',
           'Daily encrypted off-site backups with a pg_restore-verified restore.',
         ],
       },
       es: {
         summary:
-          'Aplicación full-stack para repartir gastos compartidos: grupos, miembros, invitaciones, gastos, saldos y liquidaciones parciales. En producción detrás de un Cloudflare Tunnel y desplegada desde CI.',
+          'Aplicación full-stack para repartir gastos compartidos, con asistente de IA para tickets y enlaces de liquidación PayPal.Me: grupos, miembros, invitaciones, gastos, saldos y liquidaciones parciales. En producción detrás de un Cloudflare Tunnel y desplegada desde CI.',
         highlights: [
-          '409 tests y un gate de cobertura en CI de 90% instrucciones / 80% ramas.',
+          '567 tests y un gate de cobertura en CI de 90% instrucciones / 80% ramas.',
           'Los repartos (iguales, exactos, porcentaje) se validan con un trigger diferido en base de datos, así las partes siempre suman el total.',
           'Claves de idempotencia persistidas en PostgreSQL, con purga programada, para que un reintento nunca duplique un gasto.',
+          'Asistente de IA para texto y fotos de tickets: borradores editables, mapeo de errores del proveedor, cuotas separadas y sin persistir imágenes.',
+          'Enlaces PayPal.Me con pagos parciales, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
           'OAuth2 de Google probado de extremo a extremo, incluido el caso negativo: borrar el access token devuelve 401 aunque la cookie de sesión siga ahí.',
           'Copias de seguridad diarias, cifradas y fuera del servidor, con restauración verificada con pg_restore.',
         ],

@@ -3,14 +3,16 @@ import type { ProjectDoc } from './types'
 
 export const dontbemeanDoc: Localized<ProjectDoc> = {
   en: {
-    lede: 'A full-stack app for splitting shared expenses with friends: groups, invitations, expenses, balances and partial settlements. Live in production behind a Cloudflare Tunnel, deployed from CI, with the money invariants enforced by PostgreSQL.',
+    lede: 'A full-stack app for splitting shared expenses with friends: groups, invitations, expenses, balances, an AI receipt assistant and PayPal.Me settlement links. Live in production behind a Cloudflare Tunnel, deployed from CI, with the money invariants enforced by PostgreSQL.',
     glance: [
-      { label: 'Product', value: 'Shared expenses · groups · balances · settlements' },
+      { label: 'Product', value: 'Shared expenses · AI assistant · PayPal.Me' },
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
       { label: 'Frontend', value: 'React 19 · TypeScript · Tailwind CSS' },
       { label: 'Auth', value: 'JWT in HttpOnly cookies · Google OAuth2 · CSRF' },
+      { label: 'AI', value: 'Groq vision in production · Ollama local' },
+      { label: 'Payments', value: 'PayPal.Me links · partial payments' },
       { label: 'Delivery', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Quality', value: '409 tests · 90% instruction / 80% branch gate' },
+      { label: 'Quality', value: '567 tests · 90% instruction / 80% branch gate' },
     ],
     pages: [
       {
@@ -41,15 +43,16 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
               'Groups and members, claimed once through the group invite link.',
               'Expenses with equal, exact and percentage splits.',
               'Derived balances and partial settlements.',
+              'AI assistant for text and receipt photos, with human-reviewed drafts and provider quotas.',
+              'PayPal.Me settlement links with partial payments and confirmation on return.',
             ],
           },
           { kind: 'h', text: 'What is not live yet' },
           {
             kind: 'ul',
             items: [
-              'AI receipt assistant: read a receipt or a sentence and draft the expense. Designed, not shipped.',
-              'PayPal payments: redirect to PayPal to settle a debt and record it on return. Designed, not shipped.',
-              'Email notifications and weekly reminders. Same: designed, not shipped.',
+              'Email notifications and weekly reminders. Designed, not shipped.',
+              'Receipt itemized splitting: the assistant reads line items, but they are informational, not assigned to members.',
             ],
           },
           { kind: 'h', text: 'Known limits' },
@@ -58,7 +61,8 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
             items: [
               'Single currency: EUR. No exchange rates.',
               'No upper bound on amountCents yet; a sane maximum is on the hardening list.',
-              'No in-app payments today. A settlement records money that already moved outside (cash, Bizum, transfer); the PayPal flow is designed, not shipped.',
+              'PayPal.Me is a payment link plus human confirmation. The app does not capture or verify the payment, store a PayPal transaction id, or handle webhooks, refunds or disputes. The payer can edit the amount inside PayPal.',
+              'The receipt MVP reads merchant, total and line items, but does not split an expense by item. No PDF, HEIC or multi-photo input.',
             ],
           },
           {
@@ -131,6 +135,111 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
         ],
       },
       {
+        id: 'ai',
+        title: 'AI assistant',
+        lede: 'How text and receipt photos become an editable expense draft without letting the model write to the database.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'The assistant is a floating entry point in the group screen. It accepts a sentence such as "dinner 40, I paid" or a receipt photo and opens the normal expense form with a proposal. The proposal is always a draft: the person reviews it, edits any field and confirms the save.',
+          },
+          {
+            kind: 'table',
+            head: ['Input', 'What the assistant returns', 'What remains manual'],
+            rows: [
+              ['Text', 'Description, amount, payer and participants', 'Review and save'],
+              ['Receipt photo', 'Merchant, total, line items, confidence and warnings', 'Review, amounts, participants and save'],
+            ],
+          },
+          { kind: 'h', text: 'Providers' },
+          {
+            kind: 'ul',
+            items: [
+              'Production vision uses Groq with qwen/qwen3.8-27b.',
+              'Local development can use Ollama with qwen2.5vl:7b.',
+              'Text and vision have separate daily quotas, so exhausting one does not block the other.',
+              'Receipt images are processed in memory and are not persisted.',
+            ],
+          },
+          { kind: 'h', text: 'Validation and review' },
+          {
+            kind: 'ul',
+            items: [
+              'The model never writes to the database; it returns structured data that the server validates.',
+              'Amounts and member ids follow the same rules as a manual expense.',
+              'Receipt warnings stay visible, for example when the line items do not add up to the receipt total.',
+              'Provider rejections become stable 422 responses; provider outages and timeouts become 503; quota exhaustion becomes 429.',
+            ],
+          },
+          { kind: 'h', text: 'Receipt MVP limits' },
+          {
+            kind: 'ul',
+            items: [
+              'Merchant and total are the primary fields; line items are informational.',
+              'The expense is not split item by item.',
+              'PDF, HEIC and multi-photo receipts are not supported.',
+              'The assistant can be unavailable without blocking the manual expense form.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'paypal',
+        title: 'PayPal.Me',
+        lede: 'Payment links between two members, with partial amounts and an explicit confirmation when the payer returns.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'PayPal.Me is the payment layer we shipped for settlements. It is deliberately not a checkout integration: the app generates a payment link and records a settlement only after the payer confirms that the payment happened.',
+          },
+          { kind: 'h', text: 'Setup' },
+          {
+            kind: 'ul',
+            items: [
+              'A creditor stores a PayPal.Me username in Settings. The field accepts a bare handle, @handle, paypal.me/handle or the full URL.',
+              'The backend normalizes it to the handle and exposes it to group members in the group detail response.',
+              'If the creditor has no PayPal.Me handle, the debtor sees only Mark paid; the app never invents a payment link.',
+            ],
+          },
+          { kind: 'h', text: 'Payment flow' },
+          {
+            kind: 'ul',
+            items: [
+              'The actions are shown only to the debtor of that suggested transfer. The creditor sees "You are owed" instead.',
+              'Both Mark paid and Pay with PayPal open a dialog with the amount prefilled to the full suggested transfer.',
+              'The amount is editable: a partial payment is supported, with a maximum equal to the suggested transfer.',
+              'Pay with PayPal opens paypal.me/handle/amountEUR in a new tab, for example paypal.me/lola/15.50EUR.',
+              'When the payer returns, a modal asks whether the payment was completed. Yes records the chosen amount; No records nothing.',
+            ],
+          },
+          { kind: 'h', text: 'Partial payments' },
+          {
+            kind: 'p',
+            text: 'Settlements are payments, not resets. Paying half records half, the balances are recalculated, and the remaining amount appears in the next suggested transfer. The database and service enforce that a payment cannot exceed the current debt.',
+          },
+          { kind: 'h', text: 'Idempotency and confirmation' },
+          {
+            kind: 'ul',
+            items: [
+              'The app generates an idempotency key for the pending payment; confirming twice does not create a duplicate settlement.',
+              'The confirmation is human. The app does not receive a PayPal webhook, capture an order or verify a transaction.',
+              'No PayPal transaction id is stored because PayPal.Me does not return one through this flow.',
+              'The payer can change the amount inside PayPal, so the UI asks them to pay exactly the selected amount.',
+            ],
+          },
+          { kind: 'h', text: 'What is intentionally not here' },
+          {
+            kind: 'ul',
+            items: [
+              'No card data, custody or money transmission: the payment goes directly between the two PayPal accounts.',
+              'No refunds, disputes or automatic reconciliation.',
+              'No multi-currency: links use EUR, matching the rest of the app.',
+              'Orders API, capture and webhooks remain out of scope for this version.',
+            ],
+          },
+        ],
+      },
+      {
         id: 'architecture',
         title: 'Architecture',
         lede: 'One deployable API and one SPA, behind one origin. Why not microservices.',
@@ -148,7 +257,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
           { kind: 'h', text: 'Modules' },
           {
             kind: 'p',
-            text: 'A modular monolith with hexagonal boundaries per module: auth (accounts, sessions, Google linking), group (groups, members, invitations), expense (expenses, splits, balances), settlement (suggested transfers and recorded payments) and shared (money, idempotency, errors). The domain does not know about HTTP or JPA.',
+            text: 'A modular monolith with hexagonal boundaries per module: auth (accounts, sessions, Google linking), group (groups, members, invitations), expense (expenses, splits, balances), settlement (suggested transfers and recorded payments), ai (text and receipt parsing) and shared (money, idempotency, errors). The domain does not know about HTTP or JPA.',
           },
           {
             kind: 'code',
@@ -157,6 +266,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
 group/       groups, members, invitations
 expense/     expenses, splits, balances
 settlement/  suggested transfers, payments
+ai/          text and receipt parsing
 shared/      money, idempotency, errors`,
           },
           { kind: 'h', text: 'Why a monolith' },
@@ -173,7 +283,6 @@ shared/      money, idempotency, errors`,
           {
             kind: 'ul',
             items: [
-              'Virtual threads for request handling.',
               'Flyway owns the schema, including the triggers that enforce invariants.',
               'Idempotency keys persisted in PostgreSQL with a scheduled purge.',
             ],
@@ -267,7 +376,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing and quality',
-        lede: '409 tests and a gate that blocks merges — what they actually cover.',
+        lede: '567 tests and a gate that blocks merges — what they actually cover.',
         blocks: [
           {
             kind: 'p',
@@ -291,6 +400,8 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Replaying an idempotent write does not create a second expense.',
               'Deleting the access token returns 401 with the session cookie still present.',
               'Concurrent writes around the same expense do not corrupt the shares.',
+              'AI provider failures are mapped to stable API errors and receipt warnings are surfaced to the UI.',
+              'PayPal.Me handles are normalized and exposed to group members through the group detail response.',
             ],
           },
           { kind: 'h', text: 'The gate' },
@@ -340,72 +451,42 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'roadmap',
         title: 'Roadmap',
-        lede: 'Designed but not shipped. Nothing on this page is live.',
+        lede: 'The remaining work that is not in production.',
         blocks: [
           {
             kind: 'note',
-            text: 'This section exists to make the scope explicit. Every item below is marked as coming soon because it is not in production, and nothing here should be read as a feature you can try today. Some groundwork already exists in the domain — the split calculator, the idempotent write path and the invitation model — but the exposed feature does not.',
+            text: 'AI receipt assistance and PayPal.Me are live. This page only lists work that is still missing, so nothing here should be read as a feature you can try today.',
           },
           {
             kind: 'cards',
             items: [
               {
-                title: 'AI receipt assistant',
-                status: 'soon',
-                body: 'Photograph a receipt or type "pizza 32.50 shared with Ana and Luis" and get a draft: merchant, date, total, payer and shares. Structured output against a schema, guardrails on amounts and members, and an eval set before it is enabled for real groups.',
-              },
-              {
-                title: 'PayPal payments',
-                status: 'soon',
-                body: "From a suggested payment, 'Pay with PayPal' redirects to PayPal's checkout. On return, the app verifies the capture and records the settlement with its transaction id, so a refresh never double-records it.",
-              },
-              {
                 title: 'Email notifications',
                 status: 'soon',
                 body: 'Outbox table and relay, plus a weekly reminder for open balances. Mailpit locally and a transactional provider in production, with unsubscribe handling.',
               },
+              {
+                title: 'Receipt line-item splitting',
+                status: 'soon',
+                body: 'The receipt MVP reads line items for context, but they are informational. A future version could assign items to members and reconcile the receipt total against the resulting shares.',
+              },
             ],
-          },
-          { kind: 'h', text: 'How the AI assistant is scoped' },
-          {
-            kind: 'ul',
-            items: [
-              'The model never writes to the database; it returns a draft the user confirms.',
-              'A receipt is an image input: the assistant reads merchant, date and total, then proposes the split. Every field stays editable.',
-              'Amounts and member ids are validated by the same rules as a manual expense.',
-              'An eval set of real receipts and sentences measures extraction before the feature is enabled.',
-              'If the model is unsure, the UI asks instead of guessing.',
-            ],
-          },
-          { kind: 'h', text: 'How PayPal is scoped' },
-          {
-            kind: 'ul',
-            items: [
-              'PayPal handles cards and wallets; the app never sees or stores payment details.',
-              'The settlement is recorded only after a verified capture (or webhook), not when the user leaves the app.',
-              'The PayPal transaction id is stored and used as the idempotency key, so a duplicated callback is a replay, not a second payment.',
-              'EUR only for now, matching the single-currency model.',
-              'Refunds and disputes are out of scope for the first version.',
-            ],
-          },
-          { kind: 'h', text: 'Why not yet' },
-          {
-            kind: 'p',
-            text: 'A wrong split or a payment recorded twice is worse than a missing feature. The invariants, the settlement flow and the idempotent write path had to be solid first; these are layers on top of them, not replacements.',
           },
         ],
       },
     ],
   },
   es: {
-    lede: 'Aplicación full-stack para repartir gastos con amigos: grupos, invitaciones, gastos, saldos y liquidaciones parciales. En producción detrás de un Cloudflare Tunnel, desplegada desde CI, con los invariantes del dinero garantizados por PostgreSQL.',
+    lede: 'Aplicación full-stack para repartir gastos con amigos: grupos, invitaciones, gastos, saldos, un asistente de IA para tickets y enlaces de liquidación PayPal.Me. En producción detrás de un Cloudflare Tunnel, desplegada desde CI, con los invariantes del dinero garantizados por PostgreSQL.',
     glance: [
-      { label: 'Producto', value: 'Gastos compartidos · grupos · saldos · liquidaciones' },
+      { label: 'Producto', value: 'Gastos compartidos · asistente IA · PayPal.Me' },
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
       { label: 'Frontend', value: 'React 19 · TypeScript · Tailwind CSS' },
       { label: 'Auth', value: 'JWT en cookies HttpOnly · Google OAuth2 · CSRF' },
+      { label: 'IA', value: 'Groq vision en producción · Ollama en local' },
+      { label: 'Pagos', value: 'Enlaces PayPal.Me · pagos parciales' },
       { label: 'Entrega', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Calidad', value: '409 tests · gate 90% instrucciones / 80% ramas' },
+      { label: 'Calidad', value: '567 tests · gate 90% instrucciones / 80% ramas' },
     ],
     pages: [
       {
@@ -436,15 +517,16 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Grupos y miembros, reclamados una vez con el enlace de invitación del grupo.',
               'Gastos con reparto igual, exacto y por porcentaje.',
               'Saldos derivados y liquidaciones parciales.',
+              'Asistente de IA para texto y fotos de tickets, con borradores revisados por la persona y cuotas por proveedor.',
+              'Enlaces de liquidación PayPal.Me con pagos parciales y confirmación al volver.',
             ],
           },
           { kind: 'h', text: 'Lo que todavía no está' },
           {
             kind: 'ul',
             items: [
-              'Asistente de IA para tickets: leer un ticket o una frase y redactar el gasto. Diseñado, sin desplegar.',
-              'Pagos con PayPal: redirigir a PayPal para liquidar una deuda y registrarla al volver. Diseñado, sin desplegar.',
-              'Notificaciones por email y recordatorios semanales. Igual: diseñado, sin desplegar.',
+              'Notificaciones por email y recordatorios semanales. Diseñado, sin desplegar.',
+              'Reparto por líneas del ticket: el asistente lee las líneas, pero son informativas y no se asignan a miembros.',
             ],
           },
           { kind: 'h', text: 'Límites conocidos' },
@@ -453,7 +535,8 @@ EXECUTE FUNCTION assert_shares_sum();`,
             items: [
               'Una sola moneda: EUR. Sin tipos de cambio.',
               'Todavía no hay tope para amountCents; un máximo razonable está en la lista de hardening.',
-              'Hoy no hay pagos dentro de la app. Una liquidación registra dinero que ya se movió fuera (efectivo, Bizum, transferencia); el flujo de PayPal está diseñado, sin desplegar.',
+              'PayPal.Me es un enlace de pago más confirmación humana. La app no captura ni verifica el pago, no guarda el id de transacción de PayPal y no gestiona webhooks, devoluciones ni disputas. El pagador puede editar el importe dentro de PayPal.',
+              'El MVP del ticket lee comercio, total y líneas, pero no reparte el gasto por artículos. Sin PDF, HEIC ni varias fotos.',
             ],
           },
           {
@@ -526,6 +609,111 @@ EXECUTE FUNCTION assert_shares_sum();`,
         ],
       },
       {
+        id: 'ai',
+        title: 'Asistente de IA',
+        lede: 'Cómo una frase o la foto de un ticket se convierten en un borrador editable sin que el modelo escriba en la base de datos.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'El asistente es un punto de entrada flotante en la pantalla del grupo. Acepta una frase como "cena 40, pagué yo" o una foto de un ticket y abre el formulario normal de gasto con una propuesta. La propuesta es siempre un borrador: la persona la revisa, edita cualquier campo y confirma el guardado.',
+          },
+          {
+            kind: 'table',
+            head: ['Entrada', 'Qué devuelve el asistente', 'Qué sigue siendo manual'],
+            rows: [
+              ['Texto', 'Descripción, importe, pagador y participantes', 'Revisar y guardar'],
+              ['Foto del ticket', 'Comercio, total, líneas, confianza y avisos', 'Revisar, importes, participantes y guardar'],
+            ],
+          },
+          { kind: 'h', text: 'Proveedores' },
+          {
+            kind: 'ul',
+            items: [
+              'La visión en producción usa Groq con qwen/qwen3.8-27b.',
+              'En local se puede usar Ollama con qwen2.5vl:7b.',
+              'Texto y visión tienen cuotas diarias independientes, así que agotar una no bloquea la otra.',
+              'Las imágenes de los tickets se procesan en memoria y no se persisten.',
+            ],
+          },
+          { kind: 'h', text: 'Validación y revisión' },
+          {
+            kind: 'ul',
+            items: [
+              'El modelo nunca escribe en la base de datos; devuelve datos estructurados que valida el servidor.',
+              'Importes e ids de miembros siguen las mismas reglas que un gasto manual.',
+              'Los avisos del ticket siguen visibles, por ejemplo cuando las líneas no suman el total del ticket.',
+              'Los rechazos del proveedor se convierten en 422 estables; las caídas y timeouts en 503; la cuota agotada en 429.',
+            ],
+          },
+          { kind: 'h', text: 'Límites del MVP del ticket' },
+          {
+            kind: 'ul',
+            items: [
+              'Comercio y total son los campos principales; las líneas son informativas.',
+              'El gasto no se reparte artículo por artículo.',
+              'No hay soporte para PDF, HEIC ni varias fotos.',
+              'El asistente puede no estar disponible sin bloquear el formulario manual.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'paypal',
+        title: 'PayPal.Me',
+        lede: 'Enlaces de pago entre dos miembros, con importes parciales y una confirmación explícita al volver.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'PayPal.Me es la capa de pago que hemos desplegado para las liquidaciones. Deliberadamente no es una integración de checkout: la app genera un enlace de pago y solo registra una liquidación cuando el pagador confirma que el pago se hizo.',
+          },
+          { kind: 'h', text: 'Configuración' },
+          {
+            kind: 'ul',
+            items: [
+              'El acreedor guarda su usuario de PayPal.Me en Ajustes. El campo acepta el usuario, @usuario, paypal.me/usuario o la URL completa.',
+              'El backend lo normaliza al usuario y lo expone a los miembros del grupo en el detalle.',
+              'Si el acreedor no tiene PayPal.Me, el deudor solo ve Marcar pagado; la app nunca inventa un enlace de pago.',
+            ],
+          },
+          { kind: 'h', text: 'Flujo de pago' },
+          {
+            kind: 'ul',
+            items: [
+              'Las acciones solo se muestran al deudor de esa transferencia sugerida. El acreedor ve "Te deben".',
+              'Marcar pagado y Pagar con PayPal abren un diálogo con el importe precargado al total sugerido.',
+              'El importe es editable: se permite un pago parcial, con máximo igual a la transferencia sugerida.',
+              'Pagar con PayPal abre paypal.me/usuario/importeEUR en otra pestaña, por ejemplo paypal.me/lola/15.50EUR.',
+              'Al volver, un modal pregunta si el pago se completó. Sí registra el importe elegido; No no registra nada.',
+            ],
+          },
+          { kind: 'h', text: 'Pagos parciales' },
+          {
+            kind: 'p',
+            text: 'Las liquidaciones son pagos, no reseteos. Pagar la mitad registra la mitad, los saldos se recalculan y el resto aparece en la siguiente transferencia sugerida. La base de datos y el servicio impiden que un pago supere la deuda actual.',
+          },
+          { kind: 'h', text: 'Idempotencia y confirmación' },
+          {
+            kind: 'ul',
+            items: [
+              'La app genera una clave de idempotencia para el pago pendiente; confirmar dos veces no crea una liquidación duplicada.',
+              'La confirmación es humana. La app no recibe webhooks de PayPal, no captura una orden ni verifica una transacción.',
+              'No se guarda el id de transacción de PayPal porque PayPal.Me no lo devuelve en este flujo.',
+              'El pagador puede cambiar el importe dentro de PayPal, así que la UI le pide pagar exactamente el importe seleccionado.',
+            ],
+          },
+          { kind: 'h', text: 'Lo que deliberadamente no hay' },
+          {
+            kind: 'ul',
+            items: [
+              'Sin datos de tarjeta, custodia ni transmisión de dinero: el pago va directamente entre las dos cuentas de PayPal.',
+              'Sin devoluciones, disputas ni conciliación automática.',
+              'Sin multi-divisa: los enlaces usan EUR, igual que el resto de la app.',
+              'Orders API, captura y webhooks quedan fuera de esta versión.',
+            ],
+          },
+        ],
+      },
+      {
         id: 'architecture',
         title: 'Arquitectura',
         lede: 'Una API desplegable y una SPA, detrás de un único origen. Por qué no microservicios.',
@@ -543,7 +731,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
           { kind: 'h', text: 'Módulos' },
           {
             kind: 'p',
-            text: 'Monolito modular con fronteras hexagonales por módulo: auth (cuentas, sesiones, enlace con Google), group (grupos, miembros, invitaciones), expense (gastos, repartos, saldos), settlement (transferencias sugeridas y pagos registrados) y shared (dinero, idempotencia, errores). El dominio no sabe de HTTP ni de JPA.',
+            text: 'Monolito modular con fronteras hexagonales por módulo: auth (cuentas, sesiones, enlace con Google), group (grupos, miembros, invitaciones), expense (gastos, repartos, saldos), settlement (transferencias sugeridas y pagos registrados), ai (texto y tickets) y shared (dinero, idempotencia, errores). El dominio no sabe de HTTP ni de JPA.',
           },
           {
             kind: 'code',
@@ -552,6 +740,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
 group/       grupos, miembros, invitaciones
 expense/     gastos, repartos, saldos
 settlement/  transferencias sugeridas, pagos
+ai/          texto y tickets
 shared/      dinero, idempotencia, errores`,
           },
           { kind: 'h', text: 'Por qué un monolito' },
@@ -568,7 +757,6 @@ shared/      dinero, idempotencia, errores`,
           {
             kind: 'ul',
             items: [
-              'Virtual threads para atender peticiones.',
               'Flyway es dueño del esquema, incluidos los triggers que garantizan invariantes.',
               'Claves de idempotencia en PostgreSQL con purga programada.',
             ],
@@ -662,7 +850,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing y calidad',
-        lede: '409 tests y un gate que bloquea merges: qué cubren de verdad.',
+        lede: '567 tests y un gate que bloquea merges: qué cubren de verdad.',
         blocks: [
           {
             kind: 'p',
@@ -686,6 +874,8 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Reintentar una escritura idempotente no crea un segundo gasto.',
               'Borrar el access token devuelve 401 con la cookie de sesión presente.',
               'Escrituras concurrentes sobre el mismo gasto no corrompen las partes.',
+              'Los fallos del proveedor de IA se traducen a errores estables y los avisos del ticket llegan a la UI.',
+              'Los usuarios de PayPal.Me se normalizan y se exponen a los miembros del grupo en el detalle.',
             ],
           },
           { kind: 'h', text: 'El gate' },
@@ -735,58 +925,26 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'roadmap',
         title: 'Roadmap',
-        lede: 'Diseñado pero no desplegado. Nada de esta página está en producción.',
+        lede: 'El trabajo que todavía no está en producción.',
         blocks: [
           {
             kind: 'note',
-            text: 'Esta sección existe para que el alcance quede explícito. Todo lo de abajo está marcado como próximamente porque no está en producción, y nada de aquí debe leerse como una funcionalidad que puedas probar hoy. Parte del trabajo de dominio ya existe — el cálculo de repartos, la escritura idempotente y el modelo de invitaciones — pero la funcionalidad expuesta no.',
+            text: 'El asistente de IA y PayPal.Me ya están en producción. Esta página solo recoge lo que sigue pendiente, así que nada de aquí debe leerse como una funcionalidad que puedas probar hoy.',
           },
           {
             kind: 'cards',
             items: [
               {
-                title: 'Asistente de IA para tickets',
-                status: 'soon',
-                body: 'Hacer una foto al ticket o escribir "pizza 32,50 a medias con Ana y Luis" y obtener un borrador: comercio, fecha, total, pagador y reparto. Structured output contra un esquema, guardarraíles de importes y miembros, y un set de evals antes de activarlo en grupos reales.',
-              },
-              {
-                title: 'Pagos con PayPal',
-                status: 'soon',
-                body: "Desde un pago sugerido, 'Pagar con PayPal' redirige al checkout de PayPal. Al volver, la app verifica la captura y registra la liquidación con su id de transacción, así una recarga nunca la duplica.",
-              },
-              {
                 title: 'Notificaciones por email',
                 status: 'soon',
                 body: 'Tabla de outbox y relay, más un recordatorio semanal de saldos abiertos. Mailpit en local y un proveedor transaccional en producción, con gestión de bajas.',
               },
+              {
+                title: 'Reparto por líneas del ticket',
+                status: 'soon',
+                body: 'El MVP lee las líneas del ticket para dar contexto, pero son informativas. Una versión futura podría asignar artículos a miembros y cuadrar el total del ticket con las partes resultantes.',
+              },
             ],
-          },
-          { kind: 'h', text: 'Cómo está acotado el asistente de IA' },
-          {
-            kind: 'ul',
-            items: [
-              'El modelo nunca escribe en la base de datos; devuelve un borrador que el usuario confirma.',
-              'Un ticket es una imagen: el asistente lee comercio, fecha y total, y propone el reparto. Todos los campos siguen siendo editables.',
-              'Importes e ids de miembros se validan con las mismas reglas que un gasto manual.',
-              'Un set de evals con tickets y frases reales mide la extracción antes de activar la función.',
-              'Si el modelo duda, la UI pregunta en vez de adivinar.',
-            ],
-          },
-          { kind: 'h', text: 'Cómo está acotado PayPal' },
-          {
-            kind: 'ul',
-            items: [
-              'PayPal gestiona tarjetas y monederos; la app nunca ve ni guarda datos de pago.',
-              'La liquidación se registra solo tras una captura verificada (o webhook), no cuando el usuario sale de la app.',
-              'El id de transacción de PayPal se guarda y actúa como clave de idempotencia: un callback duplicado es un replay, no un segundo pago.',
-              'Solo EUR por ahora, coherente con el modelo de una sola moneda.',
-              'Devoluciones y disputas quedan fuera de la primera versión.',
-            ],
-          },
-          { kind: 'h', text: 'Por qué todavía no' },
-          {
-            kind: 'p',
-            text: 'Un reparto mal hecho o un pago registrado dos veces es peor que una funcionalidad que falta. Primero tenían que estar sólidos los invariantes, el flujo de liquidación y la escritura idempotente; esto son capas encima, no sustitutos.',
           },
         ],
       },
