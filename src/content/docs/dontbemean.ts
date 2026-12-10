@@ -11,8 +11,9 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
       { label: 'Auth', value: 'JWT in HttpOnly cookies · Google OAuth2 · CSRF' },
       { label: 'AI', value: 'Groq vision in production · Ollama local' },
       { label: 'Payments', value: 'PayPal.Me links · partial payments' },
+      { label: 'Notifications', value: 'Outbox + Brevo/Mailpit + weekly digest' },
       { label: 'Delivery', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Quality', value: '567 tests · 90% instruction / 80% branch gate' },
+      { label: 'Quality', value: '784 tests · 90% instruction / 80% branch gate' },
     ],
     pages: [
       {
@@ -45,13 +46,14 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
               'Derived balances and partial settlements.',
               'AI assistant for text and receipt photos, with human-reviewed drafts and provider quotas.',
               'PayPal.Me settlement links with partial payments and confirmation on return.',
+              'Email notifications: payment received, weekly digest, payment reminders and group invitations, with per-user preferences.',
             ],
           },
           { kind: 'h', text: 'What is not live yet' },
           {
             kind: 'ul',
             items: [
-              'Email notifications and weekly reminders. Designed, not shipped.',
+              'In-app and push notifications. Email is the only notification channel today.',
               'Receipt itemized splitting: the assistant reads line items, but they are informational, not assigned to members.',
             ],
           },
@@ -60,6 +62,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
             kind: 'ul',
             items: [
               'Single currency: EUR. No exchange rates.',
+              'Notifications are email-only: no push, no in-app feed and no bounce or complaint webhooks yet.',
               'No upper bound on amountCents yet; a sane maximum is on the hardening list.',
               'PayPal.Me is a payment link plus human confirmation. The app does not capture or verify the payment, store a PayPal transaction id, or handle webhooks, refunds or disputes. The payer can edit the amount inside PayPal.',
               'The receipt MVP reads merchant, total and line items, but does not split an expense by item. No PDF, HEIC or multi-photo input.',
@@ -240,6 +243,107 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
         ],
       },
       {
+        id: 'notifications',
+        title: 'Notifications',
+        lede: 'Email notifications backed by a transactional outbox, with per-user preferences, weekly digests, payment reminders and invitation emails.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'Email is the notification channel. Security emails are sent directly; activity emails go through a PostgreSQL outbox so a temporary SMTP failure retries instead of losing the message. There is no in-app feed or push notification yet.',
+          },
+          { kind: 'h', text: 'Two classes of email' },
+          {
+            kind: 'table',
+            head: ['Class', 'Examples', 'Preferences', 'Delivery'],
+            rows: [
+              ['Security', 'Password reset, email verification, password changed', 'Always sent', 'Direct, outside the outbox'],
+              ['Activity', 'Payment received, weekly digest, payment reminder, group invite', 'Respects the user switches, except the invitation', 'Outbox, retry and dedupe'],
+            ],
+          },
+          { kind: 'h', text: 'Outbox and retries' },
+          {
+            kind: 'ul',
+            items: [
+              'Every activity email is an outbox row with an event type, a JSON payload and a unique dedupe key.',
+              'The relay claims a small batch, sends it through the handler for that event type and marks it published.',
+              'A failed send is retried with exponential backoff capped at one hour; the event keeps its attempt count and last error.',
+              'Published rows are purged after 30 days. Pending and failed rows stay for diagnosis.',
+              'Delivery is at-least-once: a crash after SMTP accepted the message but before markPublished can produce a duplicate.',
+            ],
+          },
+          { kind: 'h', text: 'Event types' },
+          {
+            kind: 'table',
+            head: ['Event', 'When', 'Audience', 'Dedupe'],
+            rows: [
+              ['payment-received', 'Every recorded settlement', 'The creditor', 'Settlement and recipient'],
+              ['weekly-digest', 'Sunday 18:00 Europe/Madrid', 'One per user and week with activity', 'User and ISO week'],
+              ['payment-reminder', 'Daily 10:00 Europe/Madrid', 'One per user and week with debt older than three days, across all groups', 'User and ISO week'],
+              ['group-invite', 'When the owner invites an email', 'The invited address', 'Group, email and ISO week'],
+            ],
+          },
+          { kind: 'h', text: 'Weekly digest' },
+          {
+            kind: 'p',
+            text: 'The digest is a summary, not a stream of expense emails. It includes the groups with activity in the last seven days, the caller balance and the recent expenses, with links to each group and to Settings. The job only enqueues; the handler composes and sends.',
+          },
+          { kind: 'h', text: 'Payment reminders' },
+          {
+            kind: 'p',
+            text: 'A reminder is sent only when the member has a negative balance and the oldest positive share is older than three days. The job aggregates all the groups of the user into one weekly email, filters the suggested transfers where the user is the debtor and includes the creditor PayPal.Me link when available.',
+          },
+          { kind: 'h', text: 'Preferences and locale' },
+          {
+            kind: 'ul',
+            items: [
+              'The master switch disables all activity emails; security emails are not affected.',
+              'Separate switches exist for payment received, weekly digest and payment reminders.',
+              'The locale is stored per user (en or es) and every template is rendered in that language.',
+              'The invitation email uses the inviter locale because the guest has no account or preferences yet.',
+            ],
+          },
+          { kind: 'h', text: 'Data model' },
+          {
+            kind: 'code',
+            caption: 'Outbox columns',
+            text: `id, event_type, payload jsonb, dedupe_key unique,
+created_at, next_attempt_at, claimed_at, published_at,
+attempts, last_error`,
+          },
+          {
+            kind: 'code',
+            caption: 'Preference columns on users',
+            text: `locale, notifications_enabled, notify_settlements,
+notify_weekly_digest, notify_payment_reminders`,
+          },
+          { kind: 'h', text: 'Operational notes' },
+          {
+            kind: 'ul',
+            items: [
+              'Local development uses Mailpit; production uses a transactional SMTP provider.',
+              'Links always come from APP_PUBLIC_URL, never from the Host header.',
+              'Handlers re-check preferences before sending: an opt-out between enqueue and delivery is respected.',
+              'The relay is a scheduled job; a missing handler is marked failed and retried later.',
+            ],
+          },
+          { kind: 'h', text: 'Known limits' },
+          {
+            kind: 'ul',
+            items: [
+              'Email is the only channel: no push notifications and no in-app notification feed.',
+              'No bounce or complaint webhooks from the provider yet; deliverability is monitored manually.',
+              'Unsubscribe is a link to Settings, not a List-Unsubscribe header.',
+              'Digest and reminder schedules use Europe/Madrid for every user.',
+              'A deleted group does not cancel an outbox row that was already enqueued.',
+            ],
+          },
+          {
+            kind: 'note',
+            text: 'Security emails always bypass preferences. Activity emails are opt-in by default and can be disabled without affecting password reset or verification.',
+          },
+        ],
+      },
+      {
         id: 'architecture',
         title: 'Architecture',
         lede: 'One deployable API and one SPA, behind one origin. Why not microservices.',
@@ -376,7 +480,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing and quality',
-        lede: '567 tests and a gate that blocks merges — what they actually cover.',
+        lede: '784 tests and a gate that blocks merges — what they actually cover.',
         blocks: [
           {
             kind: 'p',
@@ -455,20 +559,20 @@ EXECUTE FUNCTION assert_shares_sum();`,
         blocks: [
           {
             kind: 'note',
-            text: 'AI receipt assistance and PayPal.Me are live. This page only lists work that is still missing, so nothing here should be read as a feature you can try today.',
+            text: 'AI receipt assistance, PayPal.Me and email notifications are live. This page only lists work that is still missing, so nothing here should be read as a feature you can try today.',
           },
           {
             kind: 'cards',
             items: [
               {
-                title: 'Email notifications',
-                status: 'soon',
-                body: 'Outbox table and relay, plus a weekly reminder for open balances. Mailpit locally and a transactional provider in production, with unsubscribe handling.',
-              },
-              {
                 title: 'Receipt line-item splitting',
                 status: 'soon',
                 body: 'The receipt MVP reads line items for context, but they are informational. A future version could assign items to members and reconcile the receipt total against the resulting shares.',
+              },
+              {
+                title: 'In-app and push notifications',
+                status: 'soon',
+                body: 'Email notifications are live. In-app and push notifications are not implemented; email is the only channel today.',
               },
             ],
           },
@@ -485,8 +589,9 @@ EXECUTE FUNCTION assert_shares_sum();`,
       { label: 'Auth', value: 'JWT en cookies HttpOnly · Google OAuth2 · CSRF' },
       { label: 'IA', value: 'Groq vision en producción · Ollama en local' },
       { label: 'Pagos', value: 'Enlaces PayPal.Me · pagos parciales' },
+      { label: 'Notificaciones', value: 'Outbox + Brevo/Mailpit + resumen semanal' },
       { label: 'Entrega', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Calidad', value: '567 tests · gate 90% instrucciones / 80% ramas' },
+      { label: 'Calidad', value: '784 tests · gate 90% instrucciones / 80% ramas' },
     ],
     pages: [
       {
@@ -519,13 +624,14 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Saldos derivados y liquidaciones parciales.',
               'Asistente de IA para texto y fotos de tickets, con borradores revisados por la persona y cuotas por proveedor.',
               'Enlaces de liquidación PayPal.Me con pagos parciales y confirmación al volver.',
+              'Notificaciones por email: pago recibido, resumen semanal, recordatorios de pago e invitaciones a grupos, con preferencias por usuario.',
             ],
           },
           { kind: 'h', text: 'Lo que todavía no está' },
           {
             kind: 'ul',
             items: [
-              'Notificaciones por email y recordatorios semanales. Diseñado, sin desplegar.',
+              'Notificaciones in-app y push. Hoy el único canal es el email.',
               'Reparto por líneas del ticket: el asistente lee las líneas, pero son informativas y no se asignan a miembros.',
             ],
           },
@@ -534,6 +640,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
             kind: 'ul',
             items: [
               'Una sola moneda: EUR. Sin tipos de cambio.',
+              'Las notificaciones son solo por email: sin push, sin feed in-app y sin webhooks de bounces o complaints.',
               'Todavía no hay tope para amountCents; un máximo razonable está en la lista de hardening.',
               'PayPal.Me es un enlace de pago más confirmación humana. La app no captura ni verifica el pago, no guarda el id de transacción de PayPal y no gestiona webhooks, devoluciones ni disputas. El pagador puede editar el importe dentro de PayPal.',
               'El MVP del ticket lee comercio, total y líneas, pero no reparte el gasto por artículos. Sin PDF, HEIC ni varias fotos.',
@@ -714,6 +821,107 @@ EXECUTE FUNCTION assert_shares_sum();`,
         ],
       },
       {
+        id: 'notifications',
+        title: 'Notificaciones',
+        lede: 'Notificaciones por email con outbox transaccional, preferencias por usuario, resumen semanal, recordatorios de pago e invitaciones.',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'El email es el canal de notificaciones. Los correos de seguridad se envían directamente; los de actividad pasan por una outbox en PostgreSQL para que un fallo temporal del SMTP se reintente en vez de perder el mensaje. Todavía no hay feed in-app ni push.',
+          },
+          { kind: 'h', text: 'Dos clases de correo' },
+          {
+            kind: 'table',
+            head: ['Clase', 'Ejemplos', 'Preferencias', 'Entrega'],
+            rows: [
+              ['Seguridad', 'Reset de contraseña, verificación de email, contraseña cambiada', 'Siempre se envían', 'Directa, fuera de la outbox'],
+              ['Actividad', 'Pago recibido, resumen semanal, recordatorio de pago, invitación al grupo', 'Respeta los toggles del usuario, salvo la invitación', 'Outbox, reintento y dedupe'],
+            ],
+          },
+          { kind: 'h', text: 'Outbox y reintentos' },
+          {
+            kind: 'ul',
+            items: [
+              'Cada email de actividad es una fila de outbox con tipo de evento, payload JSON y una clave de dedupe única.',
+              'El relay reclama un lote pequeño, lo envía con el handler de ese tipo y lo marca como publicado.',
+              'Un envío fallido se reintenta con backoff exponencial limitado a una hora; el evento conserva intentos y último error.',
+              'Las filas publicadas se purgan a los 30 días. Las pendientes y fallidas se quedan para diagnóstico.',
+              'La entrega es at-least-once: una caída después de que el SMTP acepte el mensaje y antes de markPublished puede duplicar.',
+            ],
+          },
+          { kind: 'h', text: 'Tipos de evento' },
+          {
+            kind: 'table',
+            head: ['Evento', 'Cuándo', 'Destinatario', 'Dedupe'],
+            rows: [
+              ['payment-received', 'Cada liquidación registrada', 'El acreedor', 'Liquidación y destinatario'],
+              ['weekly-digest', 'Domingo a las 18:00 Europe/Madrid', 'Uno por usuario y semana con actividad', 'Usuario y semana ISO'],
+              ['payment-reminder', 'Diario a las 10:00 Europe/Madrid', 'Uno por usuario y semana con deuda de más de tres días, en todos los grupos', 'Usuario y semana ISO'],
+              ['group-invite', 'Cuando el owner invita a un email', 'La dirección invitada', 'Grupo, email y semana ISO'],
+            ],
+          },
+          { kind: 'h', text: 'Resumen semanal' },
+          {
+            kind: 'p',
+            text: 'El digest es un resumen, no un flujo de emails por gasto. Incluye los grupos con actividad en los últimos siete días, el saldo del destinatario y los gastos recientes, con enlaces a cada grupo y a Ajustes. El job solo encola; el handler compone y envía.',
+          },
+          { kind: 'h', text: 'Recordatorios de pago' },
+          {
+            kind: 'p',
+            text: 'Un recordatorio solo se envía si el miembro tiene saldo negativo y su share positivo más antiguo tiene más de tres días. El job agrega todos los grupos del usuario en un único email semanal, filtra las transferencias sugeridas en las que el usuario es el deudor e incluye el PayPal.Me del acreedor cuando existe.',
+          },
+          { kind: 'h', text: 'Preferencias y locale' },
+          {
+            kind: 'ul',
+            items: [
+              'El interruptor maestro desactiva todos los emails de actividad; los de seguridad no se ven afectados.',
+              'Hay toggles separados para pago recibido, resumen semanal y recordatorios de pago.',
+              'El locale se guarda por usuario (en o es) y todas las plantillas se renderizan en ese idioma.',
+              'La invitación usa el locale del invitador porque el invitado todavía no tiene cuenta ni preferencias.',
+            ],
+          },
+          { kind: 'h', text: 'Modelo de datos' },
+          {
+            kind: 'code',
+            caption: 'Columnas de la outbox',
+            text: `id, event_type, payload jsonb, dedupe_key unique,
+created_at, next_attempt_at, claimed_at, published_at,
+attempts, last_error`,
+          },
+          {
+            kind: 'code',
+            caption: 'Columnas de preferencias en users',
+            text: `locale, notifications_enabled, notify_settlements,
+notify_weekly_digest, notify_payment_reminders`,
+          },
+          { kind: 'h', text: 'Notas de operación' },
+          {
+            kind: 'ul',
+            items: [
+              'En local se usa Mailpit; en producción, un proveedor SMTP transaccional.',
+              'Los enlaces salen siempre de APP_PUBLIC_URL, nunca de la cabecera Host.',
+              'Los handlers vuelven a comprobar las preferencias antes de enviar: un opt-out entre el encolado y la entrega se respeta.',
+              'El relay es un job programado; un handler que falta se marca como fallido y se reintenta después.',
+            ],
+          },
+          { kind: 'h', text: 'Límites conocidos' },
+          {
+            kind: 'ul',
+            items: [
+              'El email es el único canal: sin push y sin feed de notificaciones in-app.',
+              'Todavía no hay webhooks de bounces o complaints del proveedor; la deliverability se revisa a mano.',
+              'La baja es un enlace a Ajustes, no una cabecera List-Unsubscribe.',
+              'El digest y los recordatorios usan Europe/Madrid para todos los usuarios.',
+              'Borrar un grupo no cancela una fila de outbox que ya estaba encolada.',
+            ],
+          },
+          {
+            kind: 'note',
+            text: 'Los correos de seguridad siempre se saltan las preferencias. Los de actividad están activados por defecto y se pueden desactivar sin afectar al reset de contraseña ni a la verificación.',
+          },
+        ],
+      },
+      {
         id: 'architecture',
         title: 'Arquitectura',
         lede: 'Una API desplegable y una SPA, detrás de un único origen. Por qué no microservicios.',
@@ -850,7 +1058,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing y calidad',
-        lede: '567 tests y un gate que bloquea merges: qué cubren de verdad.',
+        lede: '784 tests y un gate que bloquea merges: qué cubren de verdad.',
         blocks: [
           {
             kind: 'p',
@@ -929,20 +1137,20 @@ EXECUTE FUNCTION assert_shares_sum();`,
         blocks: [
           {
             kind: 'note',
-            text: 'El asistente de IA y PayPal.Me ya están en producción. Esta página solo recoge lo que sigue pendiente, así que nada de aquí debe leerse como una funcionalidad que puedas probar hoy.',
+            text: 'El asistente de IA, PayPal.Me y las notificaciones por email ya están en producción. Esta página solo recoge lo que sigue pendiente, así que nada de aquí debe leerse como una funcionalidad que puedas probar hoy.',
           },
           {
             kind: 'cards',
             items: [
               {
-                title: 'Notificaciones por email',
-                status: 'soon',
-                body: 'Tabla de outbox y relay, más un recordatorio semanal de saldos abiertos. Mailpit en local y un proveedor transaccional en producción, con gestión de bajas.',
-              },
-              {
                 title: 'Reparto por líneas del ticket',
                 status: 'soon',
                 body: 'El MVP lee las líneas del ticket para dar contexto, pero son informativas. Una versión futura podría asignar artículos a miembros y cuadrar el total del ticket con las partes resultantes.',
+              },
+              {
+                title: 'Notificaciones in-app y push',
+                status: 'soon',
+                body: 'Las notificaciones por email están en producción. Las notificaciones in-app y push no están implementadas; hoy el único canal es el email.',
               },
             ],
           },
