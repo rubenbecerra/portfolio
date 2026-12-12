@@ -10,6 +10,7 @@ export const customersDoc: Localized<ProjectDoc> = {
       { label: 'Auth', value: 'JWT · BCrypt · rotating refresh tokens · RBAC' },
       { label: 'Delivery', value: 'Docker Compose · GitHub Actions' },
       { label: 'Data', value: 'Flyway migrations · caching · pagination' },
+      { label: 'Testing', value: 'Testcontainers · JaCoCo 80% gate' },
     ],
     pages: [
       {
@@ -48,6 +49,7 @@ export const customersDoc: Localized<ProjectDoc> = {
               'BCrypt for password storage.',
               'Refresh-token rotation invalidates the previous token on every use.',
               'Short-lived access tokens signed by the service.',
+              'Access tokens are delivered in HttpOnly cookies, not localStorage.',
               'Roles checked at the endpoint, not only hidden in the UI.',
             ],
           },
@@ -68,6 +70,7 @@ export const customersDoc: Localized<ProjectDoc> = {
       { label: 'Auth', value: 'JWT · BCrypt · refresh tokens rotativos · RBAC' },
       { label: 'Entrega', value: 'Docker Compose · GitHub Actions' },
       { label: 'Datos', value: 'Migraciones Flyway · caché · paginación' },
+      { label: 'Testing', value: 'Testcontainers · gate JaCoCo 80%' },
     ],
     pages: [
       {
@@ -106,6 +109,7 @@ export const customersDoc: Localized<ProjectDoc> = {
               'BCrypt para almacenar contraseñas.',
               'La rotación de refresh tokens invalida el anterior en cada uso.',
               'Access tokens de vida corta firmados por el servicio.',
+              'Los access tokens viajan en cookies HttpOnly, no en localStorage.',
               'Los roles se comprueban en el endpoint, no solo se ocultan en la UI.',
             ],
           },

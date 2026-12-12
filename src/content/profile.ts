@@ -27,9 +27,9 @@ export const profile = {
       location: 'Badajoz, Spain',
       availabilityShort:
         'Open to backend and full-stack roles. Remote, hybrid or on-site. Open to relocation.',
-      definitionLead: 'Software engineer focused on Java backend.',
+      definitionLead: 'Software engineer focused on Java backend and applied AI.',
       definitionRest:
-        'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable.',
+        'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines with structured output, evals and cost controls.',
       chips: [
         'Java 21',
         'Spring Boot',
@@ -41,21 +41,23 @@ export const profile = {
         'Cloudflare Tunnel',
         'React',
         'TypeScript',
+        'LLM evals',
+        'Gemini',
       ],
       languages: [
         { name: 'Spanish', level: 'native' },
         { name: 'English', level: 'C1' },
       ],
       currently: 'Building and running dontbemean.app',
-      contactHeading: 'Hiring for a Java backend role? I reply fast.',
+      contactHeading: 'Hiring for a Java backend or applied AI role? I reply fast.',
     },
     es: {
       location: 'Badajoz, España',
       availabilityShort:
         'Abierto a puestos backend y full-stack. Remoto, híbrido o presencial. Abierto a reubicación.',
-      definitionLead: 'Ingeniero de software centrado en backend Java.',
+      definitionLead: 'Ingeniero de software centrado en backend Java e IA aplicada.',
       definitionRest:
-        'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables.',
+        'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo pipelines de LLM con salida estructurada, evals y control de coste.',
       chips: [
         'Java 21',
         'Spring Boot',
@@ -67,13 +69,15 @@ export const profile = {
         'Cloudflare Tunnel',
         'React',
         'TypeScript',
+        'Evals de LLM',
+        'Gemini',
       ],
       languages: [
         { name: 'Español', level: 'nativo' },
         { name: 'Inglés', level: 'C1' },
       ],
       currently: 'Construyendo y operando dontbemean.app',
-      contactHeading: '¿Buscas un backend Java? Respondo rápido.',
+      contactHeading: '¿Buscas un backend Java o un perfil de IA aplicada? Respondo rápido.',
     },
   } satisfies Localized<ProfileCopy>,
 } as const

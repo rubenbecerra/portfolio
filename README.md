@@ -26,10 +26,13 @@ src/
 │  ├─ profile.ts     name, role, summary, links, stack, languages
 │  ├─ projects.ts    project cards (dontbemean, banking-api, customers-api)
 │  ├─ education.ts   degrees and thesis
-│  └─ posts.ts       blog entries (empty until there are posts)
-├─ components/       reusable UI (Header, Footer, Section, Tag, ProjectCard...)
-├─ pages/            Home, Projects, Blog, CV
-├─ lib/              helpers (seo, dates)
+│  ├─ posts.ts       blog entries (empty until there are posts)
+│  └─ docs/          long-form project docs (dontbemean, banking, customers)
+├─ components/       reusable UI (Header, Sidebar, ProjectHero, DocBlocks...)
+├─ pages/            Home, Project, ProjectSection, NotFound
+├─ i18n/             language provider and dictionaries
+├─ theme/            theme provider and tokens
+├─ lib/              shared helpers (currently empty)
 ├─ App.tsx           routes and layout
 ├─ index.css         Tailwind import + design tokens (@theme)
 └─ main.tsx          entry point

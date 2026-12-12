@@ -60,15 +60,15 @@ contraste sobre fondo claro.
 
 - Ancho máximo 1200 px. Sidebar de 176 px en desktop; en móvil desaparece y la navegación vive
   en el header.
-- Sidebar sticky con la navegación `01 Intro … 05 Contact` y la disponibilidad al pie.
+- Sidebar sticky con la navegación Intro, Projects, Education y Contact (Writing aparece cuando hay posts) y la disponibilidad al pie.
 - Hero en panel: avatar con foto circular, nombre, definición, chips del stack y CTAs.
 - Secciones: título con número en morado + contador, y el contenido en paneles.
 - Proyectos: una tarjeta por proyecto, con chips de tags y enlace al final.
-- Educación, Writing y Contact: cada uno en su panel.
+- Educación y Contact; Writing solo si hay posts.
 - Hub de proyecto en `/projects/<slug>`: hero con estado, botones (abrir app / pedir walkthrough),
   tabla «at a glance» y tarjetas de documentación.
 - Cada apartado tiene su propia página en `/projects/<slug>/<page>`: sidebar de navegación, tablas,
-  bloques de código, notas y anterior/siguiente. dontbemean tiene 8; banking y customers, una página
+  bloques de código, notas y anterior/siguiente. dontbemean tiene 11; banking y customers, una página
   profunda cada uno.
 - El roadmap usa tarjetas con la etiqueta «Próximamente» para lo diseñado y no desplegado; el texto
   lo declara explícitamente.
@@ -83,10 +83,12 @@ sin scroll-reveal, sin parallax. Todo respeta `prefers-reduced-motion`.
 ## 6. Copy
 
 - Definición del hero: dos partes, la primera en `ink` y el resto en `muted`.
-  - EN: «Software engineer focused on Java backend. I build REST services with Spring Boot,
-    from schema and security to the tests and CI that keep them shippable.»
-  - ES: «Ingeniero de software centrado en backend Java. Construyo servicios REST con Spring Boot,
-    desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables.»
+  - EN: «Software engineer focused on Java backend and applied AI. I build REST services with Spring Boot,
+    from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines
+    with structured output, evals and cost controls.»
+  - ES: «Ingeniero de software centrado en backend Java e IA aplicada. Construyo servicios REST con Spring Boot,
+    desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo
+    pipelines de LLM con salida estructurada, evals y control de coste.»
 - Nada de «passionate», «crafting delightful experiences» ni adjetivos sin dato.
 - Los límites se declaran; no se inventan años, métricas ni experiencia laboral.
 - Disponibilidad: «Open to backend and full-stack roles · Badajoz, Spain · remote, hybrid or

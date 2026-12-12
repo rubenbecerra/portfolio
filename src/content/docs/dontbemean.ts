@@ -9,11 +9,11 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
       { label: 'Frontend', value: 'React 19 · TypeScript · Tailwind CSS' },
       { label: 'Auth', value: 'JWT in HttpOnly cookies · Google OAuth2 · CSRF' },
-      { label: 'AI', value: 'Groq vision in production · Ollama local' },
+      { label: 'AI', value: 'Gemini in production · 354 eval cases · Ollama/Groq' },
       { label: 'Payments', value: 'PayPal.Me links · partial payments' },
       { label: 'Notifications', value: 'Outbox + Brevo/Mailpit + weekly digest' },
       { label: 'Delivery', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Quality', value: '784 tests · 90% instruction / 80% branch gate' },
+      { label: 'Quality', value: '1,092 tests · 90% instruction / 80% branch gate' },
     ],
     pages: [
       {
@@ -44,7 +44,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
               'Groups and members, claimed once through the group invite link.',
               'Expenses with equal, exact and percentage splits.',
               'Derived balances and partial settlements.',
-              'AI assistant for text and receipt photos, with human-reviewed drafts and provider quotas.',
+              'AI assistant for text, receipt photos and line-level instructions, with human-reviewed drafts, deterministic splits and provider quotas.',
               'PayPal.Me settlement links with partial payments and confirmation on return.',
               'Email notifications: payment received, weekly digest, payment reminders and group invitations, with per-user preferences.',
             ],
@@ -54,7 +54,6 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
             kind: 'ul',
             items: [
               'In-app and push notifications. Email is the only notification channel today.',
-              'Receipt itemized splitting: the assistant reads line items, but they are informational, not assigned to members.',
             ],
           },
           { kind: 'h', text: 'Known limits' },
@@ -65,7 +64,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
               'Notifications are email-only: no push, no in-app feed and no bounce or complaint webhooks yet.',
               'No upper bound on amountCents yet; a sane maximum is on the hardening list.',
               'PayPal.Me is a payment link plus human confirmation. The app does not capture or verify the payment, store a PayPal transaction id, or handle webhooks, refunds or disputes. The payer can edit the amount inside PayPal.',
-              'The receipt MVP reads merchant, total and line items, but does not split an expense by item. No PDF, HEIC or multi-photo input.',
+              'The receipt assistant reads merchant, total and line items, assigns lines to members and computes the split from those assignments. No PDF, HEIC or multi-photo input.',
             ],
           },
           {
@@ -140,48 +139,159 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
       {
         id: 'ai',
         title: 'AI assistant',
-        lede: 'How text and receipt photos become an editable expense draft without letting the model write to the database.',
+        lede: 'A line-level receipt assistant built as a deterministic pipeline around a provider-agnostic LLM: text, photos, combined input, evals and measured cost.',
         blocks: [
           {
             kind: 'p',
-            text: 'The assistant is a floating entry point in the group screen. It accepts a sentence such as "dinner 40, I paid" or a receipt photo and opens the normal expense form with a proposal. The proposal is always a draft: the person reviews it, edits any field and confirms the save.',
+            text: 'The assistant is a floating entry point in the group screen. It accepts a sentence such as "dinner 40, I paid", a receipt photo, or both. It opens the normal expense form with a proposal. The proposal is always a draft: the person reviews it, edits any field and confirms the save.',
           },
+          { kind: 'h', text: 'What it does' },
           {
             kind: 'table',
             head: ['Input', 'What the assistant returns', 'What remains manual'],
             rows: [
-              ['Text', 'Description, amount, payer and participants', 'Review and save'],
-              ['Receipt photo', 'Merchant, total, line items, confidence and warnings', 'Review, amounts, participants and save'],
+              ['Text', 'Description, amount, payer, participants, split mode and shares', 'Review and save'],
+              ['Receipt photo', 'Merchant, total, line items, adjustments, confidence and warnings', 'Review, amounts and save'],
+              ['Photo + text', 'Parsed receipt plus line assignments: who shares each line, payer and participants', 'Review, edit lines and confirm'],
+            ],
+          },
+          { kind: 'h', text: 'Design principles' },
+          {
+            kind: 'ul',
+            items: [
+              'The model proposes; the server decides. It never writes to the database: it returns structured JSON that the server validates and normalizes.',
+              'Structured output plus deterministic repair. JSON schema, sanitizer, line renumbering, adjustment reconciliation and explicit rules for EXACT/PERCENT splits.',
+              'Provider-agnostic ports. Gemini, Groq and Ollama sit behind the same parser interfaces, so changing provider is configuration, not a rewrite.',
+              'Privacy by default. Receipt images are processed in memory and never persisted; only the structured draft is stored.',
+              'Cost and reliability are part of the design: separate quotas, max output tokens, 503/429 retries and a fallback model for suspicious totals.',
+            ],
+          },
+          { kind: 'h', text: 'Pipeline' },
+          {
+            kind: 'code',
+            text: `photo  -> ReceiptParser -> ReceiptNormalizer -> ReceiptAssignmentParser -> ReceiptSplitCalculator -> DraftExpenseValidator -> draft
+text   -> AssistantTurnParser -> DraftExpenseValidator -> draft`,
+            caption: 'The same parsers are used by the API and by the eval harness.',
+          },
+          { kind: 'h', text: 'Architecture' },
+          {
+            kind: 'p',
+            text: 'The AI is a hexagonal slice inside the modular monolith. The application layer owns the flow; the domain validates; the infrastructure adapts to each provider. No controller, JPA entity or prompt leaks into the domain.',
+          },
+          {
+            kind: 'code',
+            text: `ai/
+  application/        AssistantTurnService, ReceiptNormalizer, DraftExpenseValidator
+  assistant/
+    application/      AssistantTurnParser, ReceiptAssignmentParser   (ports)
+    infrastructure/   LangChain4jAssistantTurnParser, LangChain4jReceiptAssignmentParser
+  infrastructure/
+    vision/           GeminiVisionReceiptParser, GroqVisionReceiptParser, OllamaVisionReceiptParser
+  usage/              quotas, token and cost accounting`,
+            caption: 'Ports and adapters for text and vision; quotas and cost live in their own slice.',
+          },
+          {
+            kind: 'p',
+            text: 'The same design makes the evals honest: the harness instantiates the production parsers, not a parallel implementation. A test double can record raw responses, but the parsing and validation path is the real one.',
+          },
+          { kind: 'h', text: 'Capabilities' },
+          {
+            kind: 'ul',
+            items: [
+              'Text: description, amount, payer, participants, split mode and shares, including multi-turn corrections.',
+              'Photo: merchant, total, line items, adjustments (discounts, returns, tips), confidence and warnings.',
+              'Photo + text: each line is assigned to members; the server computes the split from those assignments.',
+              'Removal: a line the user deletes goes to unassignedLineIds instead of being silently shared; the draft asks for clarification.',
+              'Multi-turn corrections: change amount, payer, participants or split mode while preserving the rest of the draft.',
+              'Deterministic rules: participants derive from shares in EXACT/PERCENT; split-only corrections preserve current participants; removal has a description-token override.',
+            ],
+          },
+          { kind: 'h', text: 'Guardrails' },
+          {
+            kind: 'table',
+            head: ['Risk', 'Control'],
+            rows: [
+              ['Model writes to the database', 'It never does: structured output, server validation and a draft the person confirms'],
+              ['Invalid or truncated JSON', 'JSON schema, sanitizer, line renumbering and one retry'],
+              ['Wrong receipt total', 'Adjustments, line reconciliation, warnings and a 3.8 fallback for suspicious totals'],
+              ['Invented member or line ids', 'Roster and receipt-line validation before the draft is saved'],
+              ['Image privacy', 'In-memory processing; images are not persisted'],
+              ['Cost runaway', 'Per-feature daily quotas, max output tokens and token/cost accounting'],
+              ['Provider outage or rate limit', 'Stable error mapping, 503/429 retries and provider-agnostic adapters'],
             ],
           },
           { kind: 'h', text: 'Providers' },
           {
             kind: 'ul',
             items: [
-              'Production vision uses Groq with qwen/qwen3.8-27b.',
-              'Local development can use Ollama with qwen2.5vl:7b.',
+              'Production text and vision run on Gemini 3.5 Flash-Lite, with Gemini 3.8 Flash as a fallback for suspicious totals.',
+              'Local development can use Ollama with qwen2.5:7b for text and qwen3-vl:8b for vision.',
+              'The eval harness is provider-agnostic; the documented campaign uses the same Gemini 3.5 Flash-Lite. Groq remains supported for provider comparisons.',
               'Text and vision have separate daily quotas, so exhausting one does not block the other.',
               'Receipt images are processed in memory and are not persisted.',
             ],
           },
-          { kind: 'h', text: 'Validation and review' },
+          { kind: 'h', text: 'AI evals' },
           {
-            kind: 'ul',
-            items: [
-              'The model never writes to the database; it returns structured data that the server validates.',
-              'Amounts and member ids follow the same rules as a manual expense.',
-              'Receipt warnings stay visible, for example when the line items do not add up to the receipt total.',
-              'Provider rejections become stable 422 responses; provider outages and timeouts become 503; quota exhaustion becomes 429.',
+            kind: 'p',
+            text: 'The AI is evaluated with the same parsers used in production. 354 eval cases: 100 unique real receipts, 9 synthetic receipts, 100 text cases, 12 assignment cases, 15 baseline image+text cases and 118 image+text instruction cases.',
+          },
+          {
+            kind: 'table',
+            head: ['Suite', 'Cases', 'Pass', 'p50', 'p95', 'Cost/case'],
+            rows: [
+              ['Text', '100', '100%', '0.86 s', '1.17 s', '$0.00066'],
+              ['Assignment', '12', '100%', '0.80 s', '1.50 s', '$0.00059'],
+              ['Vision, synthetic', '9', '100%', '1.69 s', '10.35 s', '$0.00110'],
+              ['Vision, real', '100', '100%*', '3.41 s', '10.62 s', '$0.00159'],
+              ['Image + text, baseline', '15', '100%', '4.53 s', '8.18 s', '$0.00335'],
+              ['Image + text, instructions', '118', '100%', '0.88 s', '1.23 s', '$0.00090'],
+              ['Total', '354', '354/354', '—', '—', '~$0.0011'],
             ],
           },
-          { kind: 'h', text: 'Receipt MVP limits' },
+          {
+            kind: 'note',
+            text: '* 100/100 with the 3.8 fallback on a receipt with a suspicious total; 99/100 with 3.5 only. Estimated total campaign cost was about $0.40 for 354 cases (~$0.0011 per case), with 0 final provider errors. 503/429 responses were retried. For image + text instructions, p50/p95 measure the assignment call; vision is parsed once per receipt.',
+          },
+          { kind: 'h', text: 'Cost engineering' },
           {
             kind: 'ul',
             items: [
-              'Merchant and total are the primary fields; line items are informational.',
-              'The expense is not split item by item.',
-              'PDF, HEIC and multi-photo receipts are not supported.',
+              'The whole campaign cost about $0.40: ~$0.0011 per case, measured with input/output tokens and provider pricing.',
+              'Vision is parsed once per receipt and reused across 118 instruction cases; that is why the instruction suite is cheap per case.',
+              'The 3.8 fallback only runs when a total looks suspicious, not for every request.',
+              'Per-feature quotas and max output tokens keep a bad prompt or a runaway retry from becoming a bill.',
+            ],
+          },
+          { kind: 'h', text: 'What the evals caught' },
+          {
+            kind: 'ul',
+            items: [
+              'Ground-truth errors: a receipt with a 100% invited line and another with a 15.68 vs 15.60 total.',
+              'Harness errors: two receipts were comparing gross line amounts instead of net amounts.',
+              'Prompt/parser issues: EXACT/PERCENT participants, split-only corrections and participants on a two-line receipt.',
+              'Provider issues: transient 503s were retried; one receipt needs the 3.8 fallback.',
+            ],
+          },
+          { kind: 'h', text: 'Limits' },
+          {
+            kind: 'ul',
+            items: [
+              'No PDF, HEIC or multi-photo receipts.',
+              'The evals are manual, not yet in CI; there are no confidence intervals or inter-annotator agreement yet.',
+              'The eval numbers come from Gemini 3.5 Flash-Lite; the 3.8 fallback is only exercised for suspicious totals.',
+              'No RAG, MCP or autonomous agents: this is a deterministic pipeline around structured model output.',
               'The assistant can be unavailable without blocking the manual expense form.',
+            ],
+          },
+          { kind: 'h', text: 'Next' },
+          {
+            kind: 'ul',
+            items: [
+              'Move the eval suite into CI with a frozen model version and a threshold gate.',
+              'Add confidence intervals and inter-annotator agreement to the ground truth.',
+              'Add red-team cases: prompt injection, PII, blurry or rotated receipts.',
+              'Evaluate RAG for group policies/history and MCP for exposing the expense API as tools, only if the product needs them.',
             ],
           },
         ],
@@ -361,7 +471,7 @@ notify_weekly_digest, notify_payment_reminders`,
           { kind: 'h', text: 'Modules' },
           {
             kind: 'p',
-            text: 'A modular monolith with hexagonal boundaries per module: auth (accounts, sessions, Google linking), group (groups, members, invitations), expense (expenses, splits, balances), settlement (suggested transfers and recorded payments), ai (text and receipt parsing) and shared (money, idempotency, errors). The domain does not know about HTTP or JPA.',
+            text: 'A modular monolith with hexagonal boundaries per module: auth (accounts, sessions, Google linking), group (groups, members, invitations), expense (expenses, splits, balances), settlement (suggested transfers and recorded payments), ai (text, receipt parsing and line assignment) and shared (money, idempotency, errors). The domain does not know about HTTP or JPA.',
           },
           {
             kind: 'code',
@@ -370,7 +480,7 @@ notify_weekly_digest, notify_payment_reminders`,
 group/       groups, members, invitations
 expense/     expenses, splits, balances
 settlement/  suggested transfers, payments
-ai/          text and receipt parsing
+ai/          text, receipt parsing and line assignment
 shared/      money, idempotency, errors`,
           },
           { kind: 'h', text: 'Why a monolith' },
@@ -480,7 +590,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing and quality',
-        lede: '784 tests and a gate that blocks merges — what they actually cover.',
+        lede: '1,092 tests, 354 AI eval cases and a gate that blocks merges — what they actually cover.',
         blocks: [
           {
             kind: 'p',
@@ -505,6 +615,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Deleting the access token returns 401 with the session cookie still present.',
               'Concurrent writes around the same expense do not corrupt the shares.',
               'AI provider failures are mapped to stable API errors and receipt warnings are surfaced to the UI.',
+              'The AI has its own eval harness: 354 cases across vision, text, assignment and image+text, with per-field metrics, percentiles, cost and 503 retries.',
               'PayPal.Me handles are normalized and exposed to group members through the group detail response.',
             ],
           },
@@ -559,16 +670,11 @@ EXECUTE FUNCTION assert_shares_sum();`,
         blocks: [
           {
             kind: 'note',
-            text: 'AI receipt assistance, PayPal.Me and email notifications are live. This page only lists work that is still missing, so nothing here should be read as a feature you can try today.',
+            text: 'AI receipt line-level splitting, PayPal.Me and email notifications are live. This page only lists work that is still missing, so nothing here should be read as a feature you can try today.',
           },
           {
             kind: 'cards',
             items: [
-              {
-                title: 'Receipt line-item splitting',
-                status: 'soon',
-                body: 'The receipt MVP reads line items for context, but they are informational. A future version could assign items to members and reconcile the receipt total against the resulting shares.',
-              },
               {
                 title: 'In-app and push notifications',
                 status: 'soon',
@@ -587,11 +693,11 @@ EXECUTE FUNCTION assert_shares_sum();`,
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
       { label: 'Frontend', value: 'React 19 · TypeScript · Tailwind CSS' },
       { label: 'Auth', value: 'JWT en cookies HttpOnly · Google OAuth2 · CSRF' },
-      { label: 'IA', value: 'Groq vision en producción · Ollama en local' },
+      { label: 'IA', value: 'Gemini en producción · 354 casos de eval · Ollama/Groq' },
       { label: 'Pagos', value: 'Enlaces PayPal.Me · pagos parciales' },
       { label: 'Notificaciones', value: 'Outbox + Brevo/Mailpit + resumen semanal' },
       { label: 'Entrega', value: 'Docker · GitHub Actions · Cloudflare Tunnel' },
-      { label: 'Calidad', value: '784 tests · gate 90% instrucciones / 80% ramas' },
+      { label: 'Calidad', value: '1.092 tests · gate 90% instrucciones / 80% ramas' },
     ],
     pages: [
       {
@@ -622,7 +728,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Grupos y miembros, reclamados una vez con el enlace de invitación del grupo.',
               'Gastos con reparto igual, exacto y por porcentaje.',
               'Saldos derivados y liquidaciones parciales.',
-              'Asistente de IA para texto y fotos de tickets, con borradores revisados por la persona y cuotas por proveedor.',
+              'Asistente de IA para texto, fotos de tickets e instrucciones por líneas, con borradores revisados, reparto determinista y cuotas por proveedor.',
               'Enlaces de liquidación PayPal.Me con pagos parciales y confirmación al volver.',
               'Notificaciones por email: pago recibido, resumen semanal, recordatorios de pago e invitaciones a grupos, con preferencias por usuario.',
             ],
@@ -632,7 +738,6 @@ EXECUTE FUNCTION assert_shares_sum();`,
             kind: 'ul',
             items: [
               'Notificaciones in-app y push. Hoy el único canal es el email.',
-              'Reparto por líneas del ticket: el asistente lee las líneas, pero son informativas y no se asignan a miembros.',
             ],
           },
           { kind: 'h', text: 'Límites conocidos' },
@@ -643,7 +748,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Las notificaciones son solo por email: sin push, sin feed in-app y sin webhooks de bounces o complaints.',
               'Todavía no hay tope para amountCents; un máximo razonable está en la lista de hardening.',
               'PayPal.Me es un enlace de pago más confirmación humana. La app no captura ni verifica el pago, no guarda el id de transacción de PayPal y no gestiona webhooks, devoluciones ni disputas. El pagador puede editar el importe dentro de PayPal.',
-              'El MVP del ticket lee comercio, total y líneas, pero no reparte el gasto por artículos. Sin PDF, HEIC ni varias fotos.',
+              'El asistente del ticket lee comercio, total y líneas, asigna cada línea a miembros y calcula el reparto a partir de esas asignaciones. Sin PDF, HEIC ni varias fotos.',
             ],
           },
           {
@@ -718,48 +823,159 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'ai',
         title: 'Asistente de IA',
-        lede: 'Cómo una frase o la foto de un ticket se convierten en un borrador editable sin que el modelo escriba en la base de datos.',
+        lede: 'Un asistente de tickets con reparto por líneas construido como un pipeline determinista alrededor de un LLM agnóstico de proveedor: texto, fotos, entrada combinada, evals y coste medido.',
         blocks: [
           {
             kind: 'p',
-            text: 'El asistente es un punto de entrada flotante en la pantalla del grupo. Acepta una frase como "cena 40, pagué yo" o una foto de un ticket y abre el formulario normal de gasto con una propuesta. La propuesta es siempre un borrador: la persona la revisa, edita cualquier campo y confirma el guardado.',
+            text: 'El asistente es un punto de entrada flotante en la pantalla del grupo. Acepta una frase como "cena 40, pagué yo", una foto de un ticket o ambas. Abre el formulario normal de gasto con una propuesta. La propuesta es siempre un borrador: la persona la revisa, edita cualquier campo y confirma el guardado.',
           },
+          { kind: 'h', text: 'Qué hace' },
           {
             kind: 'table',
             head: ['Entrada', 'Qué devuelve el asistente', 'Qué sigue siendo manual'],
             rows: [
-              ['Texto', 'Descripción, importe, pagador y participantes', 'Revisar y guardar'],
-              ['Foto del ticket', 'Comercio, total, líneas, confianza y avisos', 'Revisar, importes, participantes y guardar'],
+              ['Texto', 'Descripción, importe, pagador, participantes, modo de reparto y partes', 'Revisar y guardar'],
+              ['Foto del ticket', 'Comercio, total, líneas, ajustes, confianza y avisos', 'Revisar, importes y guardar'],
+              ['Foto + texto', 'Ticket parseado y asignación de líneas: quién comparte cada línea, pagador y participantes', 'Revisar, editar líneas y confirmar'],
+            ],
+          },
+          { kind: 'h', text: 'Principios de diseño' },
+          {
+            kind: 'ul',
+            items: [
+              'El modelo propone; el servidor decide. Nunca escribe en la base de datos: devuelve JSON estructurado que el servidor valida y normaliza.',
+              'Salida estructurada y reparación determinista: JSON schema, sanitizador, renumeración de líneas, conciliación de ajustes y reglas explícitas para EXACT/PERCENT.',
+              'Puertos agnósticos de proveedor. Gemini, Groq y Ollama comparten las mismas interfaces; cambiar de proveedor es configuración, no reescritura.',
+              'Privacidad por defecto. Las imágenes se procesan en memoria y no se persisten; solo se guarda el borrador estructurado.',
+              'Coste y fiabilidad son parte del diseño: cuotas separadas, máximos de tokens, reintentos 503/429 y fallback para totales sospechosos.',
+            ],
+          },
+          { kind: 'h', text: 'Pipeline' },
+          {
+            kind: 'code',
+            text: `foto   -> ReceiptParser -> ReceiptNormalizer -> ReceiptAssignmentParser -> ReceiptSplitCalculator -> DraftExpenseValidator -> borrador
+texto  -> AssistantTurnParser -> DraftExpenseValidator -> borrador`,
+            caption: 'Los mismos parsers que usa la API usan las evals.',
+          },
+          { kind: 'h', text: 'Arquitectura' },
+          {
+            kind: 'p',
+            text: 'La IA es una rebanada hexagonal dentro del monolito modular. La capa de aplicación es dueña del flujo; el dominio valida; la infraestructura adapta cada proveedor. Ningún controlador, entidad JPA o prompt se filtra al dominio.',
+          },
+          {
+            kind: 'code',
+            text: `ai/
+  application/        AssistantTurnService, ReceiptNormalizer, DraftExpenseValidator
+  assistant/
+    application/      AssistantTurnParser, ReceiptAssignmentParser   (puertos)
+    infrastructure/   LangChain4jAssistantTurnParser, LangChain4jReceiptAssignmentParser
+  infrastructure/
+    vision/           GeminiVisionReceiptParser, GroqVisionReceiptParser, OllamaVisionReceiptParser
+  usage/              cuotas, tokens y coste`,
+            caption: 'Puertos y adaptadores para texto y visión; cuotas y coste en su propia rebanada.',
+          },
+          {
+            kind: 'p',
+            text: 'El mismo diseño hace que las evals sean honestas: el harness instancia los parsers de producción, no una implementación paralela. Un doble de test puede grabar respuestas crudas, pero el camino de parseo y validación es el real.',
+          },
+          { kind: 'h', text: 'Funcionalidades' },
+          {
+            kind: 'ul',
+            items: [
+              'Texto: descripción, importe, pagador, participantes, modo de reparto y partes, con correcciones multi-turno.',
+              'Foto: comercio, total, líneas, ajustes (descuentos, devoluciones, propina), confianza y avisos.',
+              'Foto + texto: cada línea se asigna a miembros; el servidor calcula el reparto a partir de esas asignaciones.',
+              'Eliminación: una línea que el usuario borra va a unassignedLineIds en vez de repartirse en silencio; el borrador pide aclaración.',
+              'Correcciones multi-turno: cambiar importe, pagador, participantes o modo de reparto conservando el resto del borrador.',
+              'Reglas deterministas: participantes derivados de shares en EXACT/PERCENT; las correcciones de solo reparto conservan participantes; la eliminación tiene override por tokens de descripción.',
+            ],
+          },
+          { kind: 'h', text: 'Guardrails' },
+          {
+            kind: 'table',
+            head: ['Riesgo', 'Control'],
+            rows: [
+              ['El modelo escribe en la base de datos', 'Nunca: salida estructurada, validación en servidor y borrador que confirma la persona'],
+              ['JSON inválido o truncado', 'JSON schema, sanitizador, renumeración y un reintento'],
+              ['Total del ticket incorrecto', 'Ajustes, conciliación de líneas, avisos y fallback 3.8 para totales sospechosos'],
+              ['IDs de miembro o línea inventados', 'Validación contra roster y líneas del ticket antes de guardar'],
+              ['Privacidad de la imagen', 'Procesado en memoria; las imágenes no se persisten'],
+              ['Coste descontrolado', 'Cuotas diarias por feature, máximos de tokens y contabilidad de tokens/coste'],
+              ['Caída o rate limit del proveedor', 'Mapeo estable de errores, reintentos 503/429 y adaptadores agnósticos'],
             ],
           },
           { kind: 'h', text: 'Proveedores' },
           {
             kind: 'ul',
             items: [
-              'La visión en producción usa Groq con qwen/qwen3.8-27b.',
-              'En local se puede usar Ollama con qwen2.5vl:7b.',
+              'Texto y visión en producción con Gemini 3.5 Flash-Lite y Gemini 3.8 Flash como fallback para totales sospechosos.',
+              'En local se puede usar Ollama con qwen2.5:7b para texto y qwen3-vl:8b para visión.',
+              'El harness es agnóstico de proveedor; la campaña documentada usa el mismo Gemini 3.5 Flash-Lite. Groq sigue soportado para comparar proveedores.',
               'Texto y visión tienen cuotas diarias independientes, así que agotar una no bloquea la otra.',
               'Las imágenes de los tickets se procesan en memoria y no se persisten.',
             ],
           },
-          { kind: 'h', text: 'Validación y revisión' },
+          { kind: 'h', text: 'Evals de IA' },
           {
-            kind: 'ul',
-            items: [
-              'El modelo nunca escribe en la base de datos; devuelve datos estructurados que valida el servidor.',
-              'Importes e ids de miembros siguen las mismas reglas que un gasto manual.',
-              'Los avisos del ticket siguen visibles, por ejemplo cuando las líneas no suman el total del ticket.',
-              'Los rechazos del proveedor se convierten en 422 estables; las caídas y timeouts en 503; la cuota agotada en 429.',
+            kind: 'p',
+            text: 'La IA se evalúa con los mismos parsers que usa producción. 354 casos: 100 tickets reales únicos, 9 sintéticos, 100 casos de texto, 12 de asignación, 15 baseline imagen+texto y 118 instrucciones imagen+texto.',
+          },
+          {
+            kind: 'table',
+            head: ['Suite', 'Casos', 'Acierto', 'p50', 'p95', 'Coste/caso'],
+            rows: [
+              ['Texto', '100', '100%', '0,86 s', '1,17 s', '0,00066 USD'],
+              ['Asignación', '12', '100%', '0,80 s', '1,50 s', '0,00059 USD'],
+              ['Visión sintética', '9', '100%', '1,69 s', '10,35 s', '0,00110 USD'],
+              ['Visión real', '100', '100%*', '3,41 s', '10,62 s', '0,00159 USD'],
+              ['Imagen + texto, baseline', '15', '100%', '4,53 s', '8,18 s', '0,00335 USD'],
+              ['Imagen + texto, instrucciones', '118', '100%', '0,88 s', '1,23 s', '0,00090 USD'],
+              ['Total', '354', '354/354', '—', '—', '~0,0011 USD'],
             ],
           },
-          { kind: 'h', text: 'Límites del MVP del ticket' },
+          {
+            kind: 'note',
+            text: '* 100/100 con el fallback 3.8 en un ticket con total sospechoso; 99/100 con 3.5 solo. Coste total estimado de la campaña: ~0,40 USD para 354 casos (~0,0011 USD/caso), con 0 errores finales de proveedor. Los 503/429 se reintentaron. En imagen + texto, p50/p95 miden la llamada de asignación; la visión se parsea una vez por ticket.',
+          },
+          { kind: 'h', text: 'Ingeniería de coste' },
           {
             kind: 'ul',
             items: [
-              'Comercio y total son los campos principales; las líneas son informativas.',
-              'El gasto no se reparte artículo por artículo.',
-              'No hay soporte para PDF, HEIC ni varias fotos.',
+              'La campaña completa costó ~0,40 USD: ~0,0011 USD/caso, medido con tokens de entrada/salida y precio del proveedor.',
+              'La visión se parsea una vez por ticket y se reutiliza en 118 instrucciones; por eso la suite de instrucciones es barata por caso.',
+              'El fallback 3.8 solo corre cuando un total parece sospechoso, no en cada petición.',
+              'Las cuotas por feature y los máximos de tokens evitan que un mal prompt o un reintento se convierta en factura.',
+            ],
+          },
+          { kind: 'h', text: 'Qué encontraron las evals' },
+          {
+            kind: 'ul',
+            items: [
+              'Errores de ground truth: un ticket con una línea invitada al 100% y otro con total 15,68 vs 15,60.',
+              'Errores del harness: dos tickets comparaban importes brutos en vez de netos.',
+              'Problemas de prompt/parser: participantes en EXACT/PERCENT, correcciones de solo reparto y participantes en un ticket de dos líneas.',
+              'Proveedor: 503 transitorios reintentados; un ticket necesita el fallback 3.8.',
+            ],
+          },
+          { kind: 'h', text: 'Límites' },
+          {
+            kind: 'ul',
+            items: [
+              'Sin PDF, HEIC ni varias fotos.',
+              'Las evals son manuales, todavía no están en CI; sin intervalos de confianza ni acuerdo entre anotadores.',
+              'Los números de eval son de Gemini 3.5 Flash-Lite; el fallback 3.8 solo se ejerce con totales sospechosos.',
+              'Sin RAG, MCP ni agentes autónomos: es un pipeline determinista alrededor de salida estructurada.',
               'El asistente puede no estar disponible sin bloquear el formulario manual.',
+            ],
+          },
+          { kind: 'h', text: 'Siguiente' },
+          {
+            kind: 'ul',
+            items: [
+              'Meter las evals en CI con versión de modelo congelada y umbral.',
+              'Añadir intervalos de confianza y acuerdo entre anotadores al ground truth.',
+              'Añadir casos de red team: prompt injection, PII, tickets borrosos o rotados.',
+              'Evaluar RAG para políticas/histórico y MCP para exponer la API como herramientas, solo si el producto lo necesita.',
             ],
           },
         ],
@@ -939,7 +1155,7 @@ notify_weekly_digest, notify_payment_reminders`,
           { kind: 'h', text: 'Módulos' },
           {
             kind: 'p',
-            text: 'Monolito modular con fronteras hexagonales por módulo: auth (cuentas, sesiones, enlace con Google), group (grupos, miembros, invitaciones), expense (gastos, repartos, saldos), settlement (transferencias sugeridas y pagos registrados), ai (texto y tickets) y shared (dinero, idempotencia, errores). El dominio no sabe de HTTP ni de JPA.',
+            text: 'Monolito modular con fronteras hexagonales por módulo: auth (cuentas, sesiones, enlace con Google), group (grupos, miembros, invitaciones), expense (gastos, repartos, saldos), settlement (transferencias sugeridas y pagos registrados), ai (texto, tickets y asignación de líneas) y shared (dinero, idempotencia, errores). El dominio no sabe de HTTP ni de JPA.',
           },
           {
             kind: 'code',
@@ -948,7 +1164,7 @@ notify_weekly_digest, notify_payment_reminders`,
 group/       grupos, miembros, invitaciones
 expense/     gastos, repartos, saldos
 settlement/  transferencias sugeridas, pagos
-ai/          texto y tickets
+ai/          texto, tickets y asignación de líneas
 shared/      dinero, idempotencia, errores`,
           },
           { kind: 'h', text: 'Por qué un monolito' },
@@ -1058,7 +1274,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
       {
         id: 'quality',
         title: 'Testing y calidad',
-        lede: '784 tests y un gate que bloquea merges: qué cubren de verdad.',
+        lede: '1.092 tests, 354 casos de eval de IA y un gate que bloquea merges: qué cubren de verdad.',
         blocks: [
           {
             kind: 'p',
@@ -1083,6 +1299,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Borrar el access token devuelve 401 con la cookie de sesión presente.',
               'Escrituras concurrentes sobre el mismo gasto no corrompen las partes.',
               'Los fallos del proveedor de IA se traducen a errores estables y los avisos del ticket llegan a la UI.',
+              'La IA tiene su propio harness de evals: 354 casos entre visión, texto, asignación e imagen+texto, con métricas por campo, percentiles, coste y reintentos de 503.',
               'Los usuarios de PayPal.Me se normalizan y se exponen a los miembros del grupo en el detalle.',
             ],
           },
@@ -1137,16 +1354,11 @@ EXECUTE FUNCTION assert_shares_sum();`,
         blocks: [
           {
             kind: 'note',
-            text: 'El asistente de IA, PayPal.Me y las notificaciones por email ya están en producción. Esta página solo recoge lo que sigue pendiente, así que nada de aquí debe leerse como una funcionalidad que puedas probar hoy.',
+            text: 'El reparto por líneas del ticket, PayPal.Me y las notificaciones por email ya están en producción. Esta página solo recoge lo que sigue pendiente, así que nada de aquí debe leerse como una funcionalidad que puedas probar hoy.',
           },
           {
             kind: 'cards',
             items: [
-              {
-                title: 'Reparto por líneas del ticket',
-                status: 'soon',
-                body: 'El MVP lee las líneas del ticket para dar contexto, pero son informativas. Una versión futura podría asignar artículos a miembros y cuadrar el total del ticket con las partes resultantes.',
-              },
               {
                 title: 'Notificaciones in-app y push',
                 status: 'soon',

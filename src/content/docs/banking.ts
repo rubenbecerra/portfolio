@@ -39,7 +39,7 @@ export const bankingDoc: Localized<ProjectDoc> = {
           { kind: 'h', text: 'Architecture' },
           {
             kind: 'p',
-            text: 'Clean / hexagonal architecture: domain, application and adapters. The domain does not know about HTTP or JPA, which keeps the money rules testable without Spring. PostgreSQL holds the ledger and Flyway owns the schema; Redis backs idempotency and caching.',
+            text: 'Clean / hexagonal architecture: domain, application and adapters. The domain does not know about HTTP or JPA, which keeps the money rules testable without Spring. PostgreSQL holds the ledger, idempotency keys and outbox; Flyway owns the schema. Redis backs caching.',
           },
           {
             kind: 'ul',
@@ -58,7 +58,7 @@ export const bankingDoc: Localized<ProjectDoc> = {
             kind: 'ul',
             items: [
               'Parallel transfers covered by concurrency tests.',
-              'Idempotency scoped per user and operation.',
+              'Database-backed idempotency scoped per user and operation, committed with the ledger write.',
               'Cache-aside reads fall back to PostgreSQL when Redis is unavailable.',
             ],
           },
@@ -135,7 +135,7 @@ export const bankingDoc: Localized<ProjectDoc> = {
           { kind: 'h', text: 'Arquitectura' },
           {
             kind: 'p',
-            text: 'Arquitectura Clean / hexagonal: dominio, aplicación y adaptadores. El dominio no sabe de HTTP ni de JPA, así las reglas del dinero se pueden probar sin Spring. PostgreSQL guarda el ledger y Flyway es dueño del esquema; Redis sostiene idempotencia y caché.',
+            text: 'Arquitectura Clean / hexagonal: dominio, aplicación y adaptadores. El dominio no sabe de HTTP ni de JPA, así las reglas del dinero se pueden probar sin Spring. PostgreSQL guarda el ledger, las claves de idempotencia y la outbox; Flyway es dueño del esquema. Redis sostiene la caché.',
           },
           {
             kind: 'ul',
@@ -154,7 +154,7 @@ export const bankingDoc: Localized<ProjectDoc> = {
             kind: 'ul',
             items: [
               'Transferencias en paralelo cubiertas por pruebas de concurrencia.',
-              'Idempotencia acotada por usuario y operación.',
+              'Idempotencia en base de datos por usuario y operación, en la misma transacción que el movimiento.',
               'Las lecturas cache-aside vuelven a PostgreSQL si Redis no está disponible.',
             ],
           },

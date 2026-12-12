@@ -17,7 +17,7 @@ export function ProjectSectionPage() {
     if (!project || !page) return
     document.title = `${page.title} — ${project.title}`
     return () => {
-      document.title = 'Rubén Becerra — Java Backend Engineer'
+      document.title = 'Rubén Becerra — Java Backend & AI Engineer'
     }
   }, [project, page])
 
