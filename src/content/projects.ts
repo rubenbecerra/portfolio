@@ -28,13 +28,11 @@ export const projects: Project[] = [
     copy: {
       en: {
         summary:
-          'Full-stack app for splitting shared expenses, with a line-level AI receipt assistant and PayPal.Me settlement links: groups, members, invitations, expenses, balances and partial settlements. Live in production behind a Cloudflare Tunnel, deployed from CI.',
+          'Production expense-splitting app with a line-level AI receipt assistant: 354 eval cases, 100 real receipts, deterministic splits, PayPal.Me settlements, email outbox and CI/CD.',
         highlights: [
+          'AI receipt assistant for text, photos and line-level instructions: 354 eval cases, 100 real receipts, deterministic splits and ~$0.0011 per case.',
           '1,092 tests and a CI coverage gate at 90% instruction / 80% branch.',
-          'Splits (equal, exact, percentage) are validated by a deferred database trigger, so shares always sum to the total.',
-          'Idempotency keys persisted in PostgreSQL, with a scheduled purge job, so a retry never duplicates an expense.',
-          'AI assistant for text, receipt photos and line-level instructions: editable drafts, deterministic splits, provider error mapping, separate quotas and no image persistence.',
-          '354 AI eval cases (100 real receipts, 100 text, 12 assignment, 118 image+text instructions), 100% pass with a 3.8 fallback and ~$0.0011 per case.',
+          'Deferred database trigger for splits plus PostgreSQL idempotency, so a retry never duplicates an expense.',
           'PayPal.Me links with partial payments, debtor-only actions, confirmation on return and idempotent settlement creation.',
           'Google OAuth2 tested end to end, including the negative path: deleting the access token returns 401 even with the session cookie present.',
           'Daily encrypted off-site backups with a pg_restore-verified restore.',
@@ -43,13 +41,11 @@ export const projects: Project[] = [
       },
       es: {
         summary:
-          'Aplicación full-stack para repartir gastos compartidos, con un asistente de IA que reparte líneas de tickets y enlaces de liquidación PayPal.Me: grupos, miembros, invitaciones, gastos, saldos y liquidaciones parciales. En producción detrás de un Cloudflare Tunnel y desplegada desde CI.',
+          'Aplicación en producción para repartir gastos con un asistente de IA que reparte líneas de tickets: 354 casos de eval, 100 tickets reales, reparto determinista, PayPal.Me, outbox de email y CI/CD.',
         highlights: [
+          'Asistente de IA para texto, fotos e instrucciones por líneas: 354 casos de eval, 100 tickets reales, reparto determinista y ~0,0011 USD por caso.',
           '1.092 tests y un gate de cobertura en CI de 90% instrucciones / 80% ramas.',
-          'Los repartos (iguales, exactos, porcentaje) se validan con un trigger diferido en base de datos, así las partes siempre suman el total.',
-          'Claves de idempotencia persistidas en PostgreSQL, con purga programada, para que un reintento nunca duplique un gasto.',
-          'Asistente de IA para texto, fotos de tickets e instrucciones por líneas: borradores editables, reparto determinista, mapeo de errores del proveedor, cuotas separadas y sin persistir imágenes.',
-          '354 casos de eval de IA (100 tickets reales, 100 de texto, 12 de asignación, 118 instrucciones imagen+texto), 100% con fallback 3.8 y ~0,0011 USD por caso.',
+          'Trigger diferido para los repartos e idempotencia en PostgreSQL, para que un reintento nunca duplique un gasto.',
           'Enlaces PayPal.Me con pagos parciales, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
           'OAuth2 de Google probado de extremo a extremo, incluido el caso negativo: borrar el access token devuelve 401 aunque la cookie de sesión siga ahí.',
           'Copias de seguridad diarias, cifradas y fuera del servidor, con restauración verificada con pg_restore.',
