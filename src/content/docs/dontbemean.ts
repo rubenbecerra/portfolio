@@ -49,6 +49,86 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
               'Email notifications: payment received, weekly digest, payment reminders and group invitations, with per-user preferences.',
             ],
           },
+          { kind: 'h', text: 'Architecture at a glance' },
+          {
+            kind: 'p',
+            text: 'A single-origin deployment: Cloudflare fronts the domain, Caddy serves the React build and proxies /api to the Spring Boot API. PostgreSQL is the source of truth; Gemini and SMTP are external adapters.',
+          },
+          {
+            kind: 'code',
+            text: `Browser
+  │ HTTPS
+  ▼
+Cloudflare edge + Tunnel
+  │
+  ▼
+Caddy (web container)
+  ├── /        → React build
+  └── /api/*   → Spring Boot API
+                     ├── PostgreSQL 16
+                     ├── SMTP (Brevo / Mailpit)
+                     └── Gemini API`,
+            caption: 'Production topology: one origin, one tunnel, no public API port.',
+          },
+          { kind: 'h', text: 'Modular monolith' },
+          {
+            kind: 'p',
+            text: 'The API is a modular monolith, not a set of microservices. Each module owns its use cases and adapters; the domain does not know about HTTP, JPA, Redis or Gemini.',
+          },
+          {
+            kind: 'code',
+            text: `REST controllers
+      │
+      ▼
+application services
+      │
+      ▼
+domain + ports
+      ▲
+      │
+adapters: JPA · Redis · Gemini · SMTP`,
+            caption: 'Hexagonal boundaries: the dependency arrow points inward.',
+          },
+          {
+            kind: 'code',
+            text: `auth/          accounts, sessions, Google OAuth2, CSRF
+group/         groups, members, invitations
+expense/       expenses, splits, balances
+settlement/    suggested transfers, partial payments
+ai/            text, receipt parsing, line assignment
+notification/  outbox relay, digest, reminders
+shared/        money, idempotency, rate limiting, errors`,
+            caption: 'Modules in the API.',
+          },
+          {
+            kind: 'p',
+            text: 'The point of the monolith is the transaction boundary: expense, shares and outbox event commit together. A microservice split would need a saga and a weaker invariant.',
+          },
+          { kind: 'h', text: 'Money write path' },
+          {
+            kind: 'code',
+            text: `POST /expenses
+  → validate request
+  → lock group row
+  → recalculate shares
+  → insert expense + shares
+  → deferred trigger: sum(shares) = amount
+  → commit
+  → outbox event`,
+            caption: 'The client sends the mode and participants, never the shares.',
+          },
+          { kind: 'h', text: 'Delivery pipeline' },
+          {
+            kind: 'code',
+            text: `git push
+  → GitHub Actions
+  → mvn verify: 1,092 tests + coverage gate
+  → build api + web images
+  → GHCR
+  → Cloudflare Tunnel
+  → production`,
+            caption: 'Every push goes through the same gate; images are digest-pinned.',
+          },
           { kind: 'h', text: 'What is not live yet' },
           {
             kind: 'ul',
@@ -732,6 +812,86 @@ EXECUTE FUNCTION assert_shares_sum();`,
               'Enlaces de liquidación PayPal.Me con pagos parciales y confirmación al volver.',
               'Notificaciones por email: pago recibido, resumen semanal, recordatorios de pago e invitaciones a grupos, con preferencias por usuario.',
             ],
+          },
+          { kind: 'h', text: 'Arquitectura de un vistazo' },
+          {
+            kind: 'p',
+            text: 'Despliegue de un solo origen: Cloudflare delante del dominio, Caddy sirve el build de React y hace proxy de /api a la API Spring Boot. PostgreSQL es la fuente de verdad; Gemini y SMTP son adaptadores externos.',
+          },
+          {
+            kind: 'code',
+            text: `Navegador
+  │ HTTPS
+  ▼
+Cloudflare edge + Tunnel
+  │
+  ▼
+Caddy (contenedor web)
+  ├── /        → build de React
+  └── /api/*   → API Spring Boot
+                     ├── PostgreSQL 16
+                     ├── SMTP (Brevo / Mailpit)
+                     └── API Gemini`,
+            caption: 'Topología de producción: un origen, un túnel, ningún puerto público de API.',
+          },
+          { kind: 'h', text: 'Monolito modular' },
+          {
+            kind: 'p',
+            text: 'La API es un monolito modular, no un conjunto de microservicios. Cada módulo es dueño de sus casos de uso y adaptadores; el dominio no sabe de HTTP, JPA, Redis ni Gemini.',
+          },
+          {
+            kind: 'code',
+            text: `Controladores REST
+      │
+      ▼
+servicios de aplicación
+      │
+      ▼
+dominio + puertos
+      ▲
+      │
+adaptadores: JPA · Redis · Gemini · SMTP`,
+            caption: 'Fronteras hexagonales: la flecha de dependencia apunta hacia dentro.',
+          },
+          {
+            kind: 'code',
+            text: `auth/          cuentas, sesiones, Google OAuth2, CSRF
+group/         grupos, miembros, invitaciones
+expense/       gastos, repartos, saldos
+settlement/    transferencias sugeridas, pagos parciales
+ai/            texto, tickets, asignación de líneas
+notification/  outbox relay, digest, recordatorios
+shared/        dinero, idempotencia, rate limiting, errores`,
+            caption: 'Módulos de la API.',
+          },
+          {
+            kind: 'p',
+            text: 'El sentido del monolito es la frontera transaccional: gasto, partes y evento de outbox hacen commit juntos. Partirlo en microservicios exigiría una saga y un invariante más débil.',
+          },
+          { kind: 'h', text: 'Escritura de un gasto' },
+          {
+            kind: 'code',
+            text: `POST /expenses
+  → validar petición
+  → lock de la fila del grupo
+  → recalcular partes
+  → insertar gasto + partes
+  → trigger diferido: sum(partes) = importe
+  → commit
+  → evento de outbox`,
+            caption: 'El cliente envía el modo y los participantes, nunca las partes.',
+          },
+          { kind: 'h', text: 'Pipeline de entrega' },
+          {
+            kind: 'code',
+            text: `git push
+  → GitHub Actions
+  → mvn verify: 1.092 tests + gate de cobertura
+  → build de imágenes api + web
+  → GHCR
+  → Cloudflare Tunnel
+  → producción`,
+            caption: 'Cada push pasa por el mismo gate; las imágenes van fijadas por digest.',
           },
           { kind: 'h', text: 'Lo que todavía no está' },
           {
