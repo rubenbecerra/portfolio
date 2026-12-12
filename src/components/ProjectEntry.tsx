@@ -22,7 +22,7 @@ export function ProjectEntry({ project }: { project: Project }) {
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h3 className="text-[19px] font-medium tracking-[-0.02em]">
               <Link
-                to={`/projects/${project.slug}`}
+                to={`/projects/${project.slug}/`}
                 className="text-ink transition-colors hover:text-accent"
               >
                 {project.title}
@@ -45,7 +45,7 @@ export function ProjectEntry({ project }: { project: Project }) {
 
         {project.image && (
           <Link
-            to={`/projects/${project.slug}`}
+            to={`/projects/${project.slug}/`}
             tabIndex={-1}
             aria-hidden="true"
             className="mt-4 block self-start overflow-hidden rounded-lg border border-line md:col-start-2 md:row-start-1 md:mt-1"
@@ -83,7 +83,7 @@ export function ProjectEntry({ project }: { project: Project }) {
 
         <div className="ml-auto flex flex-wrap items-center gap-4">
           <Link
-            to={`/projects/${project.slug}`}
+            to={`/projects/${project.slug}/`}
             className="text-[12.5px] text-muted transition-colors hover:text-ink"
           >
             {t.actions.readCaseStudy} →

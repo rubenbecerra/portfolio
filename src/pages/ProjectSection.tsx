@@ -33,7 +33,7 @@ export function ProjectSectionPage() {
     <div className="mx-auto max-w-[1200px] px-6 md:px-8">
       <div className="pt-8">
         <Link
-          to={`/projects/${project.slug}`}
+          to={`/projects/${project.slug}/`}
           className="font-mono text-[10.5px] text-faint transition-colors hover:text-ink"
         >
           ← {project.title}
@@ -44,7 +44,7 @@ export function ProjectSectionPage() {
         {doc.pages.map((item) => (
           <Link
             key={item.id}
-            to={`/projects/${project.slug}/${item.id}`}
+            to={`/projects/${project.slug}/${item.id}/`}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] transition-colors ${
               item.id === page.id
                 ? 'border-accent/40 text-accent'
@@ -67,7 +67,7 @@ export function ProjectSectionPage() {
               {doc.pages.map((item) => (
                 <Link
                   key={item.id}
-                  to={`/projects/${project.slug}/${item.id}`}
+                  to={`/projects/${project.slug}/${item.id}/`}
                   className={`transition-colors ${
                     item.id === page.id ? 'text-accent' : 'text-muted hover:text-ink'
                   }`}
@@ -92,13 +92,13 @@ export function ProjectSectionPage() {
 
           <nav className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-[13px]">
             <Link
-              to={`/projects/${project.slug}/${previous.id}`}
+              to={`/projects/${project.slug}/${previous.id}/`}
               className="text-muted transition-colors hover:text-ink"
             >
               ← {previous.title}
             </Link>
             <Link
-              to={`/projects/${project.slug}/${next.id}`}
+              to={`/projects/${project.slug}/${next.id}/`}
               className="text-muted transition-colors hover:text-ink"
             >
               {next.title} →

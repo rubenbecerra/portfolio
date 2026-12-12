@@ -55,8 +55,19 @@ function fileFor(pathname) {
 }
 
 const server = http.createServer((request, response) => {
-  const { pathname } = new URL(request.url, `http://localhost:${port}`)
-  const requested = decodeURIComponent(pathname)
+  const url = new URL(request.url, `http://localhost:${port}`)
+  const requested = decodeURIComponent(url.pathname)
+
+  // Cloudflare Pages redirects directory indexes to their trailing-slash URL.
+  if (!requested.endsWith('/') && !extname(requested)) {
+    const asIndex = normalize(join(dist, requested, 'index.html'))
+    if (existsSync(asIndex)) {
+      response.writeHead(308, { Location: `${requested}/${url.search}` })
+      response.end()
+      return
+    }
+  }
+
   const file = fileFor(requested)
   const notFound = file === null
   const path = notFound ? join(dist, '404.html') : file

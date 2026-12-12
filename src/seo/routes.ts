@@ -50,4 +50,4 @@ export function buildRoutes(): StaticRoute[] {
   }))
 }
 
-export { SITE_URL } from '../lib/seo-text'
+export { absoluteUrl, SITE_URL } from '../lib/seo-text'

@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 
-const { buildRoutes, SITE_URL } = await import(
+const { buildRoutes, absoluteUrl, SITE_URL } = await import(
   pathToFileURL(join(root, '.seo', 'routes.mjs')).href
 )
 
@@ -33,10 +33,6 @@ const escape = (value) =>
 
 const IMAGE = `${SITE_URL}/og.jpg`
 const IMAGE_ALT = 'Rubén Becerra Cortés, Java Backend & AI Engineer'
-
-function canonicalFor(path) {
-  return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
-}
 
 function seoBlock({ title, description, canonical, type = 'website', noindex = false }) {
   const tags = [
@@ -74,7 +70,7 @@ const routes = buildRoutes()
 const paths = new Set()
 
 for (const route of routes) {
-  const canonical = canonicalFor(route.path)
+  const canonical = absoluteUrl(route.path)
   const html = htmlFor({ ...route, canonical })
   const file =
     route.path === '/' ? join(dist, 'index.html') : join(dist, route.path, 'index.html')

@@ -3,11 +3,14 @@
 export const SITE_URL = 'https://rubenbecerra.tech'
 export const SITE_NAME = 'rubenbecerra.tech'
 
-/** Absolute URL for a route path. The home page keeps its trailing slash. */
+/**
+ * Absolute URL for a route path. Cloudflare Pages serves directory indexes at
+ * the trailing-slash URL, so canonical URLs include it.
+ */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path
-  if (path === '' || path === '/') return `${SITE_URL}/`
-  return `${SITE_URL}${path.replace(/\/$/, '')}`
+  const trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '')
+  return trimmed === '' ? `${SITE_URL}/` : `${SITE_URL}/${trimmed}/`
 }
 
 /**

@@ -94,7 +94,7 @@ Tarda alrededor de un minuto.
 
 ```powershell
 curl.exe -I https://rubenbecerra.tech
-curl.exe -I https://rubenbecerra.tech/projects/dontbemean/security
+curl.exe -I https://rubenbecerra.tech/projects/dontbemean/security/
 curl.exe -I https://rubenbecerra.tech/cv/ruben-becerra-cv.pdf
 curl.exe -I https://rubenbecerra.tech/og.jpg
 curl.exe -I https://www.rubenbecerra.tech
@@ -124,9 +124,10 @@ curl.exe -sI --resolve rubenbecerra.tech:443:104.21.78.130 https://rubenbecerra.
 ### Checklist de release
 
 - [ ] Portada carga con foto y toggle EN/ES.
-- [ ] Recarga directa de `/projects/dontbemean/security` devuelve 200.
+- [ ] Recarga directa de `/projects/dontbemean/security/` devuelve 200 (sin la barra final, Pages
+      responde 308 a la URL con barra; el `canonical` usa la barra).
 - [ ] Una URL inexistente devuelve **404** (no 200) y muestra la página de error.
-- [ ] `/projects/dontbemean` responde con su `canonical` y su `og:title`, no con los de la home.
+- [ ] `/projects/dontbemean/` responde con su `canonical` y su `og:title`, no con los de la home.
 - [ ] Cabeceras: `curl.exe -I https://rubenbecerra.tech` incluye `strict-transport-security` y
       `content-security-policy`.
 - [ ] CV descarga.

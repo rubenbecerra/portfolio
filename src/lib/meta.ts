@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { absoluteUrl, clampDescription } from './seo-text'
+import { absoluteUrl, clampDescription, SITE_URL } from './seo-text'
 
 export { SITE_NAME, SITE_URL } from './seo-text'
 
@@ -55,7 +55,7 @@ export function usePageMeta({
   useEffect(() => {
     const url = absoluteUrl(path)
     const summary = clampDescription(description)
-    const socialImage = absoluteUrl(image)
+    const socialImage = /^https?:\/\//.test(image) ? image : `${SITE_URL}${image}`
 
     document.title = title
     setMeta('name', 'description', summary)

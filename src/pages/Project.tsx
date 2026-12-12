@@ -50,7 +50,7 @@ export function ProjectPage() {
             {doc.pages.map((page) => (
               <Link
                 key={page.id}
-                to={`/projects/${project.slug}/${page.id}`}
+                to={`/projects/${project.slug}/${page.id}/`}
                 className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong"
               >
                 <div className="flex items-baseline justify-between gap-3">
@@ -68,12 +68,12 @@ export function ProjectPage() {
 
       <nav className="flex flex-wrap items-center justify-between gap-4 border-t border-line pb-16 pt-6 text-[13px]">
         <Link
-          to={`/projects/${previous.slug}`}
+          to={`/projects/${previous.slug}/`}
           className="text-muted transition-colors hover:text-ink"
         >
           ← {previous.title}
         </Link>
-        <Link to={`/projects/${next.slug}`} className="text-muted transition-colors hover:text-ink">
+        <Link to={`/projects/${next.slug}/`} className="text-muted transition-colors hover:text-ink">
           {next.title} →
         </Link>
       </nav>
