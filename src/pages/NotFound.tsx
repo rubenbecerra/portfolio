@@ -1,8 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/language'
+import { usePageMeta } from '../lib/meta'
 
 export function NotFound() {
   const { t } = useLanguage()
+
+  usePageMeta({
+    title: '404 — Rubén Becerra',
+    description: t.notFound.body,
+    path: '/',
+    noindex: true,
+  })
 
   return (
     <div className="mx-auto max-w-[1120px] px-6 py-24 md:px-8">

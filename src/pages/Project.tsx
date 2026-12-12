@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DocBlocks } from '../components/DocBlocks'
 import { Glance } from '../components/Glance'
@@ -6,6 +5,7 @@ import { ProjectHero } from '../components/ProjectHero'
 import { projectDocs } from '../content/docs'
 import { projects } from '../content/projects'
 import { useLanguage } from '../i18n/language'
+import { usePageMeta } from '../lib/meta'
 import { NotFound } from './NotFound'
 
 export function ProjectPage() {
@@ -14,13 +14,13 @@ export function ProjectPage() {
   const project = projects.find((item) => item.slug === slug)
   const doc = slug ? projectDocs[slug]?.[language] : undefined
 
-  useEffect(() => {
-    if (!project) return
-    document.title = `${project.title} — Rubén Becerra`
-    return () => {
-      document.title = 'Rubén Becerra — Java Backend & AI Engineer'
-    }
-  }, [project])
+  usePageMeta({
+    title: project ? `${project.title} — Rubén Becerra` : t.meta.title,
+    description: project ? project.copy[language].summary : t.meta.description,
+    path: `/projects/${slug ?? ''}`,
+    type: 'article',
+    noindex: !project || !doc,
+  })
 
   if (!project || !doc) {
     return <NotFound />

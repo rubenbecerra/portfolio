@@ -12,7 +12,7 @@ entrevista.
 | Repo | `github.com/rubenbecerra/portfolio` (rama `main`) |
 | App | React 19 + TypeScript + Tailwind 4, construida con Vite 8 |
 | Hosting | Cloudflare Pages (plan free) |
-| Build | `npm ci` → `npm run build` (`tsc -b && vite build`) → `dist/` |
+| Build | `npm ci` → `npm run build` (types + client build + route HTML) → `dist/` |
 | Dominio | `rubenbecerra.tech` (zona DNS en Cloudflare) |
 | Certificado | TLS automático de Cloudflare |
 | Coste | 0 € |
@@ -55,10 +55,19 @@ Tarda alrededor de un minuto.
 
 ### Qué se sirve
 
-- `dist/index.html`, JS y CSS con hash en el nombre.
-- `public/` se copia tal cual: `cv/`, `me.jpg`, `og.jpg`, `shots/`, `favicon.svg`, `robots.txt`,
-  `sitemap.xml`.
-- `public/_redirects` con `/* /index.html 200` hace que las rutas de React funcionen al recargar.
+- `dist/index.html` y **un HTML por ruta** (`dist/projects/dontbemean/security/index.html`, …).
+  `scripts/generate-static.mjs` sustituye el bloque `<!-- seo:start -->` de la plantilla por el
+  `title`, `description`, `canonical`, `og:*` y `twitter:*` de esa ruta. Así los enlaces
+  compartidos y los crawlers que no ejecutan JavaScript ven la tarjeta correcta.
+- `dist/404.html`: Cloudflare lo sirve con estado **404** para cualquier URL desconocida. No hay
+  catch-all de SPA, así que no existen soft 404.
+- `public/` se copia tal cual: `cv/`, `me.jpg`, `og.jpg`, `shots/`, `theme.js`, `favicon.svg`,
+  `robots.txt`, `sitemap.xml`, `_headers`.
+- `public/_headers`: HSTS, CSP, `X-Frame-Options`, `Permissions-Policy`, `Referrer-Policy`,
+  `X-Content-Type-Options`, `Cross-Origin-Opener-Policy`, caché inmutable para `/assets/*` y una
+  semana para `/shots/*`.
+- `theme.js` aplica el tema guardado antes del primer pintado. Es un fichero aparte, no un script
+  inline, para que la CSP pueda usar `script-src 'self'` sin `unsafe-inline`.
 
 ---
 
@@ -116,6 +125,10 @@ curl.exe -sI --resolve rubenbecerra.tech:443:104.21.78.130 https://rubenbecerra.
 
 - [ ] Portada carga con foto y toggle EN/ES.
 - [ ] Recarga directa de `/projects/dontbemean/security` devuelve 200.
+- [ ] Una URL inexistente devuelve **404** (no 200) y muestra la página de error.
+- [ ] `/projects/dontbemean` responde con su `canonical` y su `og:title`, no con los de la home.
+- [ ] Cabeceras: `curl.exe -I https://rubenbecerra.tech` incluye `strict-transport-security` y
+      `content-security-policy`.
 - [ ] CV descarga.
 - [ ] Imágenes de las docs cargan (`/shots/*.jpg`).
 - [ ] `robots.txt` y `sitemap.xml` responden.
@@ -142,8 +155,9 @@ curl.exe -sI --resolve rubenbecerra.tech:443:104.21.78.130 https://rubenbecerra.
 | El preset es VitePress | Preset equivocado | Elegir **React (Vite)** y revisar build/output |
 | “Project name not available” | El `*.pages.dev` es global | Usar otro nombre; el dominio final no cambia |
 | Sigue diciendo “transfer DNS” | La zona no está activa | Cambiar nameservers en el registrador y esperar |
-| 404 al recargar una ruta | Falta el fallback SPA | Comprobar que `dist/_redirects` existe |
-| La tarjeta social es siempre la misma | El OG es estático | Requiere prerender/SSR por ruta |
+| 404 al recargar una ruta | La ruta no se generó en el build | Añadirla a `src/seo/routes.ts` (sale de `src/content/`) |
+| La tarjeta social es siempre la misma | El HTML es solo la plantilla | Comprobar que el deploy incluye los HTML por ruta y que el crawler no cachea |
+| El navegador bloquea un recurso nuevo | La CSP solo permite `'self'` | Añadir el origen en `public/_headers` |
 
 ---
 
@@ -151,10 +165,11 @@ curl.exe -sI --resolve rubenbecerra.tech:443:104.21.78.130 https://rubenbecerra.
 
 ### Versión de 30 segundos
 
-> «El portfolio es una SPA estática. Cada push a `main` dispara un build en Cloudflare Pages que
-> instala dependencias, compila TypeScript, genera `dist/` y lo publica en el CDN de forma atómica.
-> El dominio está en Cloudflare, con TLS automático y un CNAME al proyecto; las rutas profundas
-> funcionan con un fallback a `index.html`. No hay servidor que mantener.»
+> «El portfolio es estático. Cada push a `main` dispara un build en Cloudflare Pages que instala
+> dependencias, compila TypeScript, genera un HTML por ruta con su título, canonical y etiquetas
+> sociales, y publica `dist/` en el CDN de forma atómica. El dominio está en Cloudflare, con TLS
+> automático y CSP; las rutas profundas son ficheros reales y las desconocidas dan 404. No hay
+> servidor que mantener.»
 
 ### Versión de 2 minutos
 
@@ -170,9 +185,13 @@ El build produce HTML, JS y CSS con hash, fuentes, imágenes y el PDF del CV.
 `dist/`. Los assets van con hash y caché larga; el `index.html` se revalida. El deploy es atómico y
 hay rollback por deploy.
 
-**Decisiones.** Estático en vez de Next.js porque no hay SSR ni datos por petición: el SEO depende
-de título, descripción, canonical y JSON-LD, que están en el HTML. El fallback `/* /index.html 200`
-es lo que hace que las rutas profundas no den 404. El dominio se movió a Cloudflare cambiando
+**Decisiones.** Estático en vez de Next.js porque no hay datos por petición. Para que el SEO y las
+tarjetas sociales no dependan de ejecutar JavaScript, el build genera un HTML por ruta a partir de
+`src/content/` (un bundle aparte, `src/seo/routes.ts`, que Node consume sin arrancar React) e
+inyecta título, descripción, canonical y `og:*` en cada fichero. Al existir esos ficheros, se
+elimina el catch-all `/* /index.html 200`: lo desconocido cae en `404.html` con estado 404 real. La
+CSP y el resto de cabeceras viven en `public/_headers`; el tema se aplica con `theme.js` externo
+para no necesitar `unsafe-inline` en `script-src`. El dominio se movió a Cloudflare cambiando
 nameservers en el registrador —no transfiriendo la propiedad— y el CNAME proxied da TLS y CDN.
 
 **Resultado.** Publicar una corrección es un `git push`. Coste cero, sin servidor que parchear y con
@@ -180,19 +199,22 @@ el mismo patrón que los servicios Java: build reproducible, artefacto inmutable
 
 ### Trade-offs que conviene admitir
 
-- **Sin SSR**: la tarjeta social es la misma para todas las rutas. Una por proyecto requeriría
-  prerender o SSR.
-- **El 404 devuelve 200** con el shell de la SPA (la página sí dice 404). Es el precio del fallback.
+- **Sin SSR del cuerpo**: el `<head>` es único por ruta, pero el contenido sigue renderizándose en
+  el cliente. Google ejecuta JavaScript; un crawler que no lo haga verá el HTML vacío. Migrar a
+  SSG de verdad sería el siguiente paso si el contenido creciera.
+- **La imagen social es única** (`og.jpg`) para todas las rutas; cambian el título y la descripción.
+  Una imagen por proyecto requeriría generarlas en el build.
 - **Sin tests de frontend**: verificación manual y de humo. El backend sí tiene 409 tests y gate de
-  cobertura.
+  cobertura. El generador de rutas sí falla el build si el sitemap y los ficheros no coinciden.
 - **Contenido en código**: suficiente para tres proyectos; un CMS o MDX sería el siguiente paso.
 - **Sin analytics**: se añadiría Cloudflare Web Analytics si hiciera falta.
 
 ### Preguntas probables
 
 **¿Por qué no Next.js?**
-> «No necesito SSR ni API routes. Next.js me daría prerender por ruta, pero a cambio de un runtime y
-> más configuración. Si el blog creciera o quisiera OG por proyecto, migraría a SSG.»
+> «No necesito SSR ni API routes. El SEO por ruta ya lo resuelvo en el build: genero un HTML por
+> ruta desde el contenido, sin arrancar React en el servidor. Next.js me daría lo mismo con un
+> runtime y más configuración. Si el cuerpo tuviera que venir renderizado, migraría a SSG.»
 
 **¿Por qué Cloudflare Pages y no Vercel/Netlify?**
 > «Ya uso Cloudflare para el dominio y el Tunnel de otro proyecto; tener DNS, CDN y hosting en el
@@ -221,7 +243,8 @@ el mismo patrón que los servicios Java: build reproducible, artefacto inmutable
 - «Monté un servidor»: no hay servidor; hay CDN y build.
 - «Configuré Kubernetes/Terraform»: no en este proyecto.
 - «Tengo tests E2E del portfolio»: no los hay.
-- «El SEO está resuelto por proyecto»: el OG es único.
+- «Todo el SEO está resuelto»: el `<head>` es único por ruta, pero el cuerpo se renderiza en el
+  cliente y la imagen social es la misma para todas las páginas.
 
 ### Conexión con backend
 

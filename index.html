@@ -3,22 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- seo:start -->
     <title>Rubén Becerra — Java Backend &amp; AI Engineer</title>
-    <script>
-      // Set the theme before paint to avoid a flash of the wrong palette.
-      try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem('portfolio.theme') === 'light' ? 'light' : 'dark'
-      } catch (error) {
-        document.documentElement.dataset.theme = 'dark'
-      }
-    </script>
     <meta
       name="description"
-      content="Software engineer focused on Java backend and applied AI: REST services with Spring Boot, LLM pipelines, and the evals, cost controls and tests that keep them shippable."
+      content="Java backend and applied AI engineer: Spring Boot REST services, LLM pipelines with evals, cost controls and the tests that keep them shippable."
     />
-    <meta name="theme-color" content="#0a0a0b" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="author" content="Rubén Becerra Cortés" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://rubenbecerra.tech/" />
 
     <meta property="og:type" content="website" />
@@ -36,6 +28,20 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="es_ES" />
 
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rubén Becerra — Java Backend &amp; AI Engineer" />
+    <meta
+      name="twitter:description"
+      content="Java backend and applied AI engineer: Spring Boot REST services, LLM pipelines with evals, cost controls and the tests that keep them shippable."
+    />
+    <meta name="twitter:image" content="https://rubenbecerra.tech/og.jpg" />
+    <!-- seo:end -->
+
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script src="/theme.js"></script>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -44,8 +50,16 @@
         "url": "https://rubenbecerra.tech/",
         "image": "https://rubenbecerra.tech/me.jpg",
         "jobTitle": "Java Backend & AI Engineer",
+        "description": "Java backend and applied AI engineer based in Badajoz, Spain. Open to backend roles, remote, hybrid or on-site, and to relocation within the EU.",
         "email": "mailto:rubenbc04@gmail.com",
-        "address": { "@type": "PostalAddress", "addressLocality": "Badajoz", "addressCountry": "ES" },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Badajoz",
+          "addressRegion": "Extremadura",
+          "addressCountry": "ES"
+        },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Extremadura" },
+        "knowsLanguage": ["es", "en"],
         "sameAs": [
           "https://github.com/rubenbecerra",
           "https://linkedin.com/in/ruben-becerra"
@@ -53,9 +67,9 @@
         "knowsAbout": ["Java", "Spring Boot", "PostgreSQL", "Redis", "Docker", "CI/CD", "LLM evaluation", "Prompt engineering", "Gemini", "AI reliability"]
       }
     </script>
+    <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

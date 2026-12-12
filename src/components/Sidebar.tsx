@@ -31,7 +31,6 @@ export function Sidebar() {
           />
           {copy.location}
         </p>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-faint">{copy.availabilityShort}</p>
       </div>
     </aside>
   )

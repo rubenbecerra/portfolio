@@ -17,37 +17,64 @@ export function ProjectEntry({ project }: { project: Project }) {
 
   return (
     <Panel>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-[19px] font-medium tracking-[-0.02em]">
+      <div className={project.image ? 'md:grid md:grid-cols-[1fr_248px] md:gap-x-6' : undefined}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h3 className="text-[19px] font-medium tracking-[-0.02em]">
+              <Link
+                to={`/projects/${project.slug}`}
+                className="text-ink transition-colors hover:text-accent"
+              >
+                {project.title}
+              </Link>
+            </h3>
+            <span className="tnum font-mono text-[10.5px] text-faint">
+              <span className={project.status === 'live' ? 'text-live' : undefined}>
+                {project.status === 'live' ? '● ' : ''}
+                {statusLabel}
+              </span>
+              {' · '}
+              {project.year}
+            </span>
+          </div>
+
+          <p className="mt-2.5 max-w-[64ch] text-[14px] leading-relaxed text-muted">
+            {copy.summary}
+          </p>
+        </div>
+
+        {project.image && (
           <Link
             to={`/projects/${project.slug}`}
-            className="text-ink transition-colors hover:text-accent"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="mt-4 block self-start overflow-hidden rounded-lg border border-line md:col-start-2 md:row-start-1 md:mt-1"
           >
-            {project.title}
+            <img
+              src={project.image.src}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={1000}
+              height={473}
+              className="aspect-[2/1] w-full object-cover object-top"
+            />
           </Link>
-        </h3>
-        <span className="tnum font-mono text-[10.5px] text-faint">
-          <span className={project.status === 'live' ? 'text-live' : undefined}>
-            {project.status === 'live' ? '● ' : ''}
-            {statusLabel}
-          </span>
-          {' · '}
-          {project.year}
-        </span>
+        )}
+
+        <div className={project.image ? 'md:col-span-2 md:col-start-1' : undefined}>
+          <ul className="mt-4 space-y-1.5">
+            {copy.highlights.slice(0, 6).map((highlight) => (
+              <li
+                key={highlight}
+                className="relative pl-4 text-[13.5px] leading-relaxed text-muted before:absolute before:top-[0.6em] before:left-0 before:h-px before:w-1.5 before:bg-accent"
+              >
+                {highlight}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-
-      <p className="mt-2.5 max-w-[64ch] text-[14px] leading-relaxed text-muted">{copy.summary}</p>
-
-      <ul className="mt-4 space-y-1.5">
-        {copy.highlights.slice(0, 6).map((highlight) => (
-          <li
-            key={highlight}
-            className="relative pl-4 text-[13.5px] leading-relaxed text-muted before:absolute before:top-[0.6em] before:left-0 before:h-px before:w-1.5 before:bg-accent"
-          >
-            {highlight}
-          </li>
-        ))}
-      </ul>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {project.tags.map((tag) => (

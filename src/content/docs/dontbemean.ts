@@ -3,7 +3,7 @@ import type { ProjectDoc } from './types'
 
 export const dontbemeanDoc: Localized<ProjectDoc> = {
   en: {
-    lede: 'A full-stack app for splitting shared expenses with friends: groups, invitations, expenses, balances, an AI receipt assistant and PayPal.Me settlement links. Live in production behind a Cloudflare Tunnel, deployed from CI, with the money invariants enforced by PostgreSQL.',
+    lede: 'A full-stack app for splitting shared expenses with friends: groups, invitations, expenses, balances, an AI receipt assistant and PayPal.Me settlement links. Live in production with ~10 real users behind a Cloudflare Tunnel, deployed from CI, with the money invariants enforced by PostgreSQL.',
     glance: [
       { label: 'Product', value: 'Shared expenses · AI assistant · PayPal.Me' },
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
@@ -39,7 +39,7 @@ export const dontbemeanDoc: Localized<ProjectDoc> = {
           {
             kind: 'ul',
             items: [
-              'The app itself, in production at dontbemean.app, served from a single origin.',
+              'The app itself, in production at dontbemean.app with ~10 real users, served from a single origin.',
               'Local accounts and Google sign-in sharing the same session model.',
               'Groups and members, claimed once through the group invite link.',
               'Expenses with equal, exact and percentage splits.',
@@ -767,7 +767,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
     ],
   },
   es: {
-    lede: 'Aplicación full-stack para repartir gastos con amigos: grupos, invitaciones, gastos, saldos, un asistente de IA para tickets y enlaces de liquidación PayPal.Me. En producción detrás de un Cloudflare Tunnel, desplegada desde CI, con los invariantes del dinero garantizados por PostgreSQL.',
+    lede: 'Aplicación full-stack para repartir gastos con amigos: grupos, invitaciones, gastos, saldos, un asistente de IA para tickets y enlaces de liquidación PayPal.Me. En producción con ~10 usuarios reales detrás de un Cloudflare Tunnel, desplegada desde CI, con los invariantes del dinero garantizados por PostgreSQL.',
     glance: [
       { label: 'Producto', value: 'Gastos compartidos · asistente IA · PayPal.Me' },
       { label: 'Backend', value: 'Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway' },
@@ -803,7 +803,7 @@ EXECUTE FUNCTION assert_shares_sum();`,
           {
             kind: 'ul',
             items: [
-              'La app en dontbemean.app, servida desde un único origen.',
+              'La app en dontbemean.app con ~10 usuarios reales, servida desde un único origen.',
               'Cuentas locales y acceso con Google compartiendo el mismo modelo de sesión.',
               'Grupos y miembros, reclamados una vez con el enlace de invitación del grupo.',
               'Gastos con reparto igual, exacto y por porcentaje.',

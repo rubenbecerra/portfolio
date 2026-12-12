@@ -5,7 +5,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { navItems } from '../content/navigation'
 
 export function Header() {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur">
@@ -44,7 +44,7 @@ export function Header() {
             LinkedIn
           </a>
           <a
-            href={profile.cvPath}
+            href={profile.cv[language]}
             download
             aria-label={t.actions.cv}
             className="text-muted transition-colors hover:text-ink"

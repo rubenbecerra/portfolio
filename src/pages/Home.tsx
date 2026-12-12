@@ -7,6 +7,7 @@ import { posts } from '../content/posts'
 import { profile } from '../content/profile'
 import { projects } from '../content/projects'
 import { useLanguage } from '../i18n/language'
+import { usePageMeta } from '../lib/meta'
 
 function SectionTitle({
   id,
@@ -37,6 +38,8 @@ export function Home() {
   const copy = profile.copy[language]
   const studies = education[language]
 
+  usePageMeta({ title: t.meta.title, description: t.meta.description, path: '/' })
+
   return (
     <div className="mx-auto flex max-w-[1200px] gap-12 px-6 md:px-8">
       <Sidebar />
@@ -66,6 +69,21 @@ export function Home() {
                   {copy.definitionRest}
                 </p>
 
+                <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] leading-relaxed text-faint">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-live ring-[3px] ring-live/15"
+                    />
+                    {copy.location}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{copy.availabilityLine}</span>
+                </p>
+                <p className="mt-1 font-mono text-[10.5px] text-faint">
+                  {t.labels.currently} — {copy.currently}
+                </p>
+
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {copy.chips.map((chip) => (
                     <li key={chip}>
@@ -88,7 +106,7 @@ export function Home() {
                     {t.actions.email}
                   </a>
                   <a
-                    href={profile.cvPath}
+                    href={profile.cv[language]}
                     download
                     className="px-1 py-2.5 text-[13px] text-muted transition-colors hover:text-ink"
                   >
@@ -136,8 +154,6 @@ export function Home() {
                       {item.name} — {item.level}
                     </dd>
                   ))}
-                  <dt className="mt-4 font-mono text-[10.5px] text-faint">{t.labels.currently}</dt>
-                  <dd className="mt-1 text-[13px] text-muted">{copy.currently}</dd>
                 </dl>
               </aside>
             </div>
@@ -198,7 +214,7 @@ export function Home() {
               >
                 LinkedIn
               </a>
-              <a href={profile.cvPath} download className="transition-colors hover:text-ink">
+              <a href={profile.cv[language]} download className="transition-colors hover:text-ink">
                 {t.actions.cv}
               </a>
             </div>

@@ -14,6 +14,8 @@ export type Project = {
   status: ProjectStatus
   tags: string[]
   links: { label: string; href: string }[]
+  /** Optional product screenshot shown on the home card. */
+  image?: { src: string; alt: string }
   copy: Localized<ProjectCopy>
 }
 
@@ -25,10 +27,14 @@ export const projects: Project[] = [
     status: 'live',
     tags: ['Java 21', 'Spring Boot 3.5', 'React', 'PostgreSQL', 'OAuth2', 'Docker', 'AI', 'PayPal'],
     links: [{ label: 'Live', href: 'https://dontbemean.app' }],
+    image: {
+      src: '/shots/groups.jpg',
+      alt: 'dontbemean groups screen showing the net balance across groups',
+    },
     copy: {
       en: {
         summary:
-          'Production expense-splitting app with deterministic money invariants, 1,092 tests, OAuth2/CSRF security, transactional outbox and CI/CD; plus a line-level AI receipt assistant with 354 eval cases.',
+          'Production expense-splitting app with ~10 real users, deterministic money invariants, 1,092 tests, OAuth2/CSRF security, transactional outbox and CI/CD; plus a line-level AI receipt assistant with 354 eval cases.',
         highlights: [
           'Money invariants enforced by a deferred database trigger, a group row lock and PostgreSQL idempotency, so concurrent edits and retries cannot corrupt balances.',
           '1,092 tests with a CI coverage gate at 90% instruction / 80% branch, including Testcontainers, concurrency and OAuth2 end-to-end.',
@@ -40,7 +46,7 @@ export const projects: Project[] = [
       },
       es: {
         summary:
-          'Aplicación en producción para repartir gastos con invariantes del dinero deterministas, 1.092 tests, seguridad OAuth2/CSRF, outbox transaccional y CI/CD; además de un asistente de IA que reparte líneas de tickets con 354 casos de eval.',
+          'Aplicación en producción para repartir gastos con ~10 usuarios reales, invariantes del dinero deterministas, 1.092 tests, seguridad OAuth2/CSRF, outbox transaccional y CI/CD; además de un asistente de IA que reparte líneas de tickets con 354 casos de eval.',
         highlights: [
           'Invariantes del dinero con trigger diferido, lock de fila de grupo e idempotencia en PostgreSQL, para que ediciones concurrentes y reintentos no corrompan los saldos.',
           '1.092 tests con gate de cobertura en CI de 90% instrucciones / 80% ramas, incluidos Testcontainers, concurrencia y OAuth2 de extremo a extremo.',

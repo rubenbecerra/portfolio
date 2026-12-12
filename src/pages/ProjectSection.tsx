@@ -1,9 +1,9 @@
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DocBlocks } from '../components/DocBlocks'
 import { projectDocs } from '../content/docs'
 import { projects } from '../content/projects'
 import { useLanguage } from '../i18n/language'
+import { usePageMeta } from '../lib/meta'
 import { NotFound } from './NotFound'
 
 export function ProjectSectionPage() {
@@ -13,13 +13,13 @@ export function ProjectSectionPage() {
   const doc = slug ? projectDocs[slug]?.[language] : undefined
   const page = doc?.pages.find((item) => item.id === pageId)
 
-  useEffect(() => {
-    if (!project || !page) return
-    document.title = `${page.title} — ${project.title}`
-    return () => {
-      document.title = 'Rubén Becerra — Java Backend & AI Engineer'
-    }
-  }, [project, page])
+  usePageMeta({
+    title: project && page ? `${page.title} — ${project.title}` : t.meta.title,
+    description: page ? page.lede : t.meta.description,
+    path: `/projects/${slug ?? ''}/${pageId ?? ''}`,
+    type: 'article',
+    noindex: !project || !doc || !page,
+  })
 
   if (!project || !doc || !page) {
     return <NotFound />

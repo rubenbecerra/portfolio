@@ -11,8 +11,9 @@ Personal site: projects, stack, education, blog and CV download.
 cd C:\Users\ruben\Desktop\portfolio
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # type-check + production build
-npm run preview  # serve dist/ locally
+npm run build    # type-check + production build + static route HTML
+npm run preview  # serve dist/ locally (SPA fallback)
+npm run preview:dist  # like Cloudflare Pages: _headers, pretty URLs, real 404
 ```
 
 > Node is installed at `C:\Program Files\nodejs` but is not on the PATH of the
@@ -32,7 +33,8 @@ src/
 ├─ pages/            Home, Project, ProjectSection, NotFound
 ├─ i18n/             language provider and dictionaries
 ├─ theme/            theme provider and tokens
-├─ lib/              shared helpers (currently empty)
+├─ lib/              SEO helpers and the per-page meta hook
+├─ seo/routes.ts     route → title/description for the static build
 ├─ App.tsx           routes and layout
 ├─ index.css         Tailwind import + design tokens (@theme)
 └─ main.tsx          entry point
@@ -47,5 +49,7 @@ Why content is separate: adding a project or fixing a bullet is a one-line edit 
 - Output directory: `dist`
 - Node version: 22+
 
-No server needed: the site is fully static. SPA routes need a `_redirects` file with
-`/* /index.html 200` in `public/` so `/projects` works on refresh.
+No server needed: the site is fully static. The build writes one HTML file per route
+(`dist/projects/dontbemean/index.html`, …) with that route's title, description,
+canonical and social tags, plus a `404.html`. There is no SPA catch-all: unknown URLs
+return a real 404. `public/_headers` carries the security headers and asset caching.

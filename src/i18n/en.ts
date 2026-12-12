@@ -1,6 +1,11 @@
 import type { Dictionary } from './types'
 
 export const en: Dictionary = {
+  meta: {
+    title: 'Rubén Becerra — Java Backend & AI Engineer',
+    description:
+      'Java backend and applied AI engineer: Spring Boot REST services, LLM pipelines with evals, cost controls and the tests that keep them shippable.',
+  },
   nav: {
     intro: 'Intro',
     projects: 'Projects',

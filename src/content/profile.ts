@@ -2,7 +2,7 @@ import type { Localized } from '../i18n/types'
 
 export type ProfileCopy = {
   location: string
-  availabilityShort: string
+  availabilityLine: string
   definitionLead: string
   definitionRest: string
   chips: string[]
@@ -17,7 +17,10 @@ export const profile = {
   initials: 'RB',
   domain: 'rubenbecerra.tech',
   email: 'rubenbc04@gmail.com',
-  cvPath: '/cv/ruben-becerra-cv.pdf',
+  cv: {
+    en: '/cv/ruben-becerra-cv-en.pdf',
+    es: '/cv/ruben-becerra-cv-es.pdf',
+  },
   links: {
     github: 'https://github.com/rubenbecerra',
     linkedin: 'https://linkedin.com/in/ruben-becerra',
@@ -25,8 +28,7 @@ export const profile = {
   copy: {
     en: {
       location: 'Badajoz, Spain',
-      availabilityShort:
-        'Open to backend and full-stack roles. Remote, hybrid or on-site. Open to relocation.',
+      availabilityLine: 'Open to backend roles · remote, hybrid or on-site · EU relocation',
       definitionLead: 'Software engineer focused on Java backend and applied AI.',
       definitionRest:
         'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines with structured output, evals and cost controls.',
@@ -53,8 +55,7 @@ export const profile = {
     },
     es: {
       location: 'Badajoz, España',
-      availabilityShort:
-        'Abierto a puestos backend y full-stack. Remoto, híbrido o presencial. Abierto a reubicación.',
+      availabilityLine: 'Abierto a puestos backend · remoto, híbrido o presencial · reubicación en la UE',
       definitionLead: 'Ingeniero de software centrado en backend Java e IA aplicada.',
       definitionRest:
         'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo pipelines de LLM con salida estructurada, evals y control de coste.',

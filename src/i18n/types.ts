@@ -4,6 +4,10 @@ export type Language = 'en' | 'es'
 export type Localized<T> = Record<Language, T>
 
 export type Dictionary = {
+  meta: {
+    title: string
+    description: string
+  }
   nav: {
     intro: string
     projects: string
