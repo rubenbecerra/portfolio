@@ -39,7 +39,7 @@ export function ProjectEntry({ project }: { project: Project }) {
       <p className="mt-2.5 max-w-[64ch] text-[14px] leading-relaxed text-muted">{copy.summary}</p>
 
       <ul className="mt-4 space-y-1.5">
-        {copy.highlights.slice(0, 3).map((highlight) => (
+        {copy.highlights.slice(0, 6).map((highlight) => (
           <li
             key={highlight}
             className="relative pl-4 text-[13.5px] leading-relaxed text-muted before:absolute before:top-[0.6em] before:left-0 before:h-px before:w-1.5 before:bg-accent"

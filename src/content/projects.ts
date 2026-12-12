@@ -28,28 +28,26 @@ export const projects: Project[] = [
     copy: {
       en: {
         summary:
-          'Production expense-splitting app with a line-level AI receipt assistant: 354 eval cases, 100 real receipts, deterministic splits, PayPal.Me settlements, email outbox and CI/CD.',
+          'Production expense-splitting app with a line-level AI receipt assistant: 354 eval cases, 100 real receipts, deterministic money invariants, PayPal.Me partial settlements, transactional email outbox and CI/CD.',
         highlights: [
           'AI receipt assistant for text, photos and line-level instructions: 354 eval cases, 100 real receipts, deterministic splits and ~$0.0011 per case.',
-          '1,092 tests and a CI coverage gate at 90% instruction / 80% branch.',
-          'Deferred database trigger for splits plus PostgreSQL idempotency, so a retry never duplicates an expense.',
-          'PayPal.Me links with partial payments, debtor-only actions, confirmation on return and idempotent settlement creation.',
-          'Google OAuth2 tested end to end, including the negative path: deleting the access token returns 401 even with the session cookie present.',
-          'Daily encrypted off-site backups with a pg_restore-verified restore.',
-          'Email notifications backed by a transactional outbox: payment received, weekly digest, payment reminders and invitations, with per-user preferences.',
+          'Money invariants enforced by a deferred database trigger, a group row lock and PostgreSQL idempotency, so concurrent edits and retries cannot corrupt balances.',
+          '1,092 tests with a CI coverage gate at 90% instruction / 80% branch, including Testcontainers, concurrency and OAuth2 end-to-end.',
+          'PayPal.Me partial payments with debtor-only actions, confirmation on return and idempotent settlement creation.',
+          'Google OAuth2 and local accounts with HttpOnly cookies, CSRF, rate limiting and tested negative paths.',
+          'Transactional outbox for email notifications with retries and dedupe, encrypted off-site backups with a verified pg_restore, and CI/CD behind a Cloudflare Tunnel.',
         ],
       },
       es: {
         summary:
-          'Aplicación en producción para repartir gastos con un asistente de IA que reparte líneas de tickets: 354 casos de eval, 100 tickets reales, reparto determinista, PayPal.Me, outbox de email y CI/CD.',
+          'Aplicación en producción para repartir gastos con un asistente de IA que reparte líneas de tickets: 354 casos de eval, 100 tickets reales, invariantes del dinero deterministas, pagos parciales con PayPal.Me, outbox de email y CI/CD.',
         highlights: [
           'Asistente de IA para texto, fotos e instrucciones por líneas: 354 casos de eval, 100 tickets reales, reparto determinista y ~0,0011 USD por caso.',
-          '1.092 tests y un gate de cobertura en CI de 90% instrucciones / 80% ramas.',
-          'Trigger diferido para los repartos e idempotencia en PostgreSQL, para que un reintento nunca duplique un gasto.',
-          'Enlaces PayPal.Me con pagos parciales, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
-          'OAuth2 de Google probado de extremo a extremo, incluido el caso negativo: borrar el access token devuelve 401 aunque la cookie de sesión siga ahí.',
-          'Copias de seguridad diarias, cifradas y fuera del servidor, con restauración verificada con pg_restore.',
-          'Notificaciones por email con outbox transaccional: pago recibido, resumen semanal, recordatorios de pago e invitaciones, con preferencias por usuario.',
+          'Invariantes del dinero con trigger diferido, lock de fila de grupo e idempotencia en PostgreSQL, para que ediciones concurrentes y reintentos no corrompan los saldos.',
+          '1.092 tests con gate de cobertura en CI de 90% instrucciones / 80% ramas, incluidos Testcontainers, concurrencia y OAuth2 de extremo a extremo.',
+          'Pagos parciales con PayPal.Me, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
+          'Google OAuth2 y cuentas locales con cookies HttpOnly, CSRF, rate limiting y casos negativos probados.',
+          'Outbox transaccional para emails con reintentos y dedupe, copias cifradas fuera del servidor con restauración verificada y CI/CD detrás de un Cloudflare Tunnel.',
         ],
       },
     },
