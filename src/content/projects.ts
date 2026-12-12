@@ -28,26 +28,26 @@ export const projects: Project[] = [
     copy: {
       en: {
         summary:
-          'Production expense-splitting app with a line-level AI receipt assistant: 354 eval cases, 100 real receipts, deterministic money invariants, PayPal.Me partial settlements, transactional email outbox and CI/CD.',
+          'Production expense-splitting app with deterministic money invariants, 1,092 tests, OAuth2/CSRF security, transactional outbox and CI/CD; plus a line-level AI receipt assistant with 354 eval cases.',
         highlights: [
-          'AI receipt assistant for text, photos and line-level instructions: 354 eval cases, 100 real receipts, deterministic splits and ~$0.0011 per case.',
           'Money invariants enforced by a deferred database trigger, a group row lock and PostgreSQL idempotency, so concurrent edits and retries cannot corrupt balances.',
           '1,092 tests with a CI coverage gate at 90% instruction / 80% branch, including Testcontainers, concurrency and OAuth2 end-to-end.',
-          'PayPal.Me partial payments with debtor-only actions, confirmation on return and idempotent settlement creation.',
           'Google OAuth2 and local accounts with HttpOnly cookies, CSRF, rate limiting and tested negative paths.',
           'Transactional outbox for email notifications with retries and dedupe, encrypted off-site backups with a verified pg_restore, and CI/CD behind a Cloudflare Tunnel.',
+          'AI receipt assistant for text, photos and line-level instructions: 354 eval cases, 100 real receipts, deterministic splits and ~$0.0011 per case.',
+          'PayPal.Me partial payments with debtor-only actions, confirmation on return and idempotent settlement creation.',
         ],
       },
       es: {
         summary:
-          'Aplicación en producción para repartir gastos con un asistente de IA que reparte líneas de tickets: 354 casos de eval, 100 tickets reales, invariantes del dinero deterministas, pagos parciales con PayPal.Me, outbox de email y CI/CD.',
+          'Aplicación en producción para repartir gastos con invariantes del dinero deterministas, 1.092 tests, seguridad OAuth2/CSRF, outbox transaccional y CI/CD; además de un asistente de IA que reparte líneas de tickets con 354 casos de eval.',
         highlights: [
-          'Asistente de IA para texto, fotos e instrucciones por líneas: 354 casos de eval, 100 tickets reales, reparto determinista y ~0,0011 USD por caso.',
           'Invariantes del dinero con trigger diferido, lock de fila de grupo e idempotencia en PostgreSQL, para que ediciones concurrentes y reintentos no corrompan los saldos.',
           '1.092 tests con gate de cobertura en CI de 90% instrucciones / 80% ramas, incluidos Testcontainers, concurrencia y OAuth2 de extremo a extremo.',
-          'Pagos parciales con PayPal.Me, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
           'Google OAuth2 y cuentas locales con cookies HttpOnly, CSRF, rate limiting y casos negativos probados.',
           'Outbox transaccional para emails con reintentos y dedupe, copias cifradas fuera del servidor con restauración verificada y CI/CD detrás de un Cloudflare Tunnel.',
+          'Asistente de IA para texto, fotos e instrucciones por líneas: 354 casos de eval, 100 tickets reales, reparto determinista y ~0,0011 USD por caso.',
+          'Pagos parciales con PayPal.Me, acciones solo para el deudor, confirmación al volver y creación idempotente de la liquidación.',
         ],
       },
     },
