@@ -4,7 +4,7 @@ import { ProjectEntry } from '../components/ProjectEntry'
 import { Sidebar } from '../components/Sidebar'
 import { education } from '../content/education'
 import { posts } from '../content/posts'
-import { profile } from '../content/profile'
+import { profile, mailtoHref } from '../content/profile'
 import { projects } from '../content/projects'
 import { useLanguage } from '../i18n/language'
 import { usePageMeta } from '../lib/meta'
@@ -80,6 +80,9 @@ export function Home() {
                   <span aria-hidden="true">·</span>
                   <span>{copy.availabilityLine}</span>
                 </p>
+                <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-muted">
+                  {copy.availability}
+                </p>
                 <p className="mt-1 font-mono text-[10.5px] text-faint">
                   {t.labels.currently} — {copy.currently}
                 </p>
@@ -100,7 +103,7 @@ export function Home() {
                     {t.actions.seeProjects}
                   </a>
                   <a
-                    href={`mailto:${profile.email}`}
+                    href={mailtoHref(copy.emailSubject)}
                     className="rounded-full border border-line px-5 py-2.5 text-[13px] transition-colors hover:border-line-strong"
                   >
                     {t.actions.email}
@@ -191,8 +194,9 @@ export function Home() {
             <h2 className="max-w-[26ch] text-[clamp(23px,3.4vw,32px)] leading-tight font-medium tracking-[-0.03em]">
               {copy.contactHeading}
             </h2>
+            <p className="mt-2 font-mono text-[10.5px] text-faint">{copy.availability}</p>
             <a
-              href={`mailto:${profile.email}`}
+              href={mailtoHref(copy.emailSubject)}
               className="mt-5 inline-flex rounded-full bg-accent px-5 py-2.5 text-[13px] font-medium text-canvas transition-colors hover:bg-accent/90"
             >
               {profile.email}

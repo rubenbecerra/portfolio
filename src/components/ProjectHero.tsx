@@ -13,8 +13,8 @@ export function ProjectHero({ project, lede }: { project: Project; lede: string 
     private: t.labels.private,
   }[project.status]
 
-  const walkthroughHref = `mailto:${profile.email}?subject=${encodeURIComponent(
-    `Walkthrough: ${project.title}`,
+  const demoHref = `mailto:${profile.email}?subject=${encodeURIComponent(
+    `Demo access: ${project.title}`,
   )}`
 
   return (
@@ -57,13 +57,19 @@ export function ProjectHero({ project, lede }: { project: Project; lede: string 
           )}
           {project.status === 'live' && (
             <a
-              href={walkthroughHref}
+              href={demoHref}
               className="rounded-full border border-line px-5 py-2.5 text-[13px] transition-colors hover:border-line-strong"
             >
-              {t.actions.walkthrough}
+              {t.actions.demoAccess}
             </a>
           )}
         </div>
+
+        {project.status === 'live' && (
+          <p className="mt-3 font-mono text-[10.5px] leading-relaxed text-faint">
+            {t.labels.loginNote}
+          </p>
+        )}
 
         <ul className="mt-5 flex flex-wrap gap-2">
           {project.tags.map((tag) => (

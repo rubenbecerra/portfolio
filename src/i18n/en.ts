@@ -23,7 +23,7 @@ export const en: Dictionary = {
     openApp: 'Open the app',
     viewSource: 'View the source',
     backToProjects: 'All projects',
-    walkthrough: 'Request a walkthrough',
+    demoAccess: 'Request demo access',
   },
   labels: {
     language: 'Language',
@@ -39,6 +39,7 @@ export const en: Dictionary = {
     onThisPage: 'On this page',
     comingSoon: 'Coming soon',
     documentation: 'Documentation',
+    loginNote: 'The app needs an account — ask me for a demo login.',
   },
   notFound: {
     title: 'Page not found',

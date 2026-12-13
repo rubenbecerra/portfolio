@@ -25,7 +25,7 @@ export type Dictionary = {
     openApp: string
     viewSource: string
     backToProjects: string
-    walkthrough: string
+    demoAccess: string
   }
   labels: {
     language: string
@@ -41,6 +41,7 @@ export type Dictionary = {
     onThisPage: string
     comingSoon: string
     documentation: string
+    loginNote: string
   }
   notFound: {
     title: string
