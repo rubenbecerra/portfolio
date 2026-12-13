@@ -31,7 +31,7 @@ export const profile = {
     en: {
       location: 'Badajoz, Spain',
       availabilityLine: 'Open to backend roles · remote, hybrid or on-site · EU relocation',
-      availability: 'Available from January 2027 · EU citizen · new grad 2026',
+      availability: 'Available now · EU citizen',
       definitionLead: 'Software engineer focused on Java backend and applied AI.',
       definitionRest:
         'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines with structured output, evals and cost controls.',
@@ -60,7 +60,7 @@ export const profile = {
     es: {
       location: 'Badajoz, España',
       availabilityLine: 'Abierto a puestos backend · remoto, híbrido o presencial · reubicación en la UE',
-      availability: 'Disponible desde enero de 2027 · Ciudadano UE · recién graduado 2026',
+      availability: 'Disponible ya · Ciudadano UE',
       definitionLead: 'Ingeniero de software centrado en backend Java e IA aplicada.',
       definitionRest:
         'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo pipelines de LLM con salida estructurada, evals y control de coste.',
