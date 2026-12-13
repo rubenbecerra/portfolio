@@ -2,9 +2,9 @@ import type { Dictionary } from './types'
 
 export const es: Dictionary = {
   meta: {
-    title: 'Rubén Becerra — Backend Java e IA aplicada',
+    title: 'Rubén Becerra — Backend Java',
     description:
-      'Ingeniero backend Java e IA aplicada: servicios REST con Spring Boot, pipelines de LLM con evals, control de coste y los tests que los mantienen desplegables.',
+      'Ingeniero backend Java: servicios REST con Spring Boot, PostgreSQL, Redis y los tests y el CI que los mantienen desplegables. La IA aplicada, como extra.',
   },
   nav: {
     intro: 'Intro',

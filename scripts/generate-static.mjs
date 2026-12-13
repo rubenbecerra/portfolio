@@ -32,7 +32,7 @@ const escape = (value) =>
     .replace(/"/g, '&quot;')
 
 const IMAGE = `${SITE_URL}/og.jpg`
-const IMAGE_ALT = 'Rubén Becerra Cortés, Java Backend & AI Engineer'
+const IMAGE_ALT = 'Rubén Becerra Cortés, Java Backend Engineer'
 
 function seoBlock({ title, description, canonical, type = 'website', noindex = false }) {
   const tags = [

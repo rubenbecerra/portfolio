@@ -32,9 +32,9 @@ export const profile = {
       location: 'Badajoz, Spain',
       availabilityLine: 'Open to backend roles · remote, hybrid or on-site · EU relocation',
       availability: 'Available now · EU citizen',
-      definitionLead: 'Software engineer focused on Java backend and applied AI.',
+      definitionLead: 'Java backend engineer.',
       definitionRest:
-        'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines with structured output, evals and cost controls.',
+        'I build REST services with Spring Boot, from schema and security to the tests and CI that keep them shippable. Applied AI as a plus: LLM pipelines with structured output, evals and cost controls.',
       chips: [
         'Java 21',
         'Spring Boot',
@@ -54,16 +54,16 @@ export const profile = {
         { name: 'English', level: 'C1' },
       ],
       currently: 'Building and running dontbemean.app',
-      contactHeading: 'Hiring for a Java backend or applied AI role? I reply fast.',
-      emailSubject: 'Java backend or applied AI role',
+      contactHeading: 'Hiring for a Java backend role? I reply fast.',
+      emailSubject: 'Java backend role',
     },
     es: {
       location: 'Badajoz, España',
       availabilityLine: 'Abierto a puestos backend · remoto, híbrido o presencial · reubicación en la UE',
       availability: 'Disponible ya · Ciudadano UE',
-      definitionLead: 'Ingeniero de software centrado en backend Java e IA aplicada.',
+      definitionLead: 'Ingeniero backend Java.',
       definitionRest:
-        'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo pipelines de LLM con salida estructurada, evals y control de coste.',
+        'Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. La IA aplicada, como extra: pipelines de LLM con salida estructurada, evals y control de coste.',
       chips: [
         'Java 21',
         'Spring Boot',
@@ -83,8 +83,8 @@ export const profile = {
         { name: 'Inglés', level: 'C1' },
       ],
       currently: 'Construyendo y operando dontbemean.app',
-      contactHeading: '¿Buscas un backend Java o un perfil de IA aplicada? Respondo rápido.',
-      emailSubject: 'Puesto backend Java o IA aplicada',
+      contactHeading: '¿Buscas un backend Java? Respondo rápido.',
+      emailSubject: 'Puesto backend Java',
     },
   } satisfies Localized<ProfileCopy>,
 } as const

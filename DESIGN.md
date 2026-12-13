@@ -83,12 +83,12 @@ sin scroll-reveal, sin parallax. Todo respeta `prefers-reduced-motion`.
 ## 6. Copy
 
 - Definición del hero: dos partes, la primera en `ink` y el resto en `muted`.
-  - EN: «Software engineer focused on Java backend and applied AI. I build REST services with Spring Boot,
-    from schema and security to the tests and CI that keep them shippable. I also build LLM pipelines
-    with structured output, evals and cost controls.»
-  - ES: «Ingeniero de software centrado en backend Java e IA aplicada. Construyo servicios REST con Spring Boot,
-    desde el esquema y la seguridad hasta los tests y el CI que los mantienen desplegables. También construyo
-    pipelines de LLM con salida estructurada, evals y control de coste.»
+  - EN: «Java backend engineer. I build REST services with Spring Boot, from schema and security to the tests
+    and CI that keep them shippable. Applied AI as a plus: LLM pipelines with structured output, evals and
+    cost controls.»
+  - ES: «Ingeniero backend Java. Construyo servicios REST con Spring Boot, desde el esquema y la seguridad hasta
+    los tests y el CI que los mantienen desplegables. La IA aplicada, como extra: pipelines de LLM con salida
+    estructurada, evals y control de coste.»
 - Nada de «passionate», «crafting delightful experiences» ni adjetivos sin dato.
 - Los límites se declaran; no se inventan años, métricas ni experiencia laboral.
 - Disponibilidad: «Open to backend and full-stack roles · Badajoz, Spain · remote, hybrid or
